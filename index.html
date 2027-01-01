@@ -1264,6 +1264,7 @@
             rollerSwingDuration: 0.32,
             rollerSwingType: 'horizontal', // 'horizontal' | 'vertical'
             isRolling: false,
+            isRollingDry: false,
             rollPaintAccum: 0,
             rollHitCooldown: 0,
             // チャージャー専用状態
@@ -2237,16 +2238,14 @@
                     }
                 }
 
-                // 振り終わった後に射撃入力を押しっぱなしにしているとコロコロ走行モード！
-                if (fireDown && localPlayer.rollerSwinging <= 0 && !localPlayer.isSubmerged && localPlayer.ink > 0.5) {
+                // 振り終わった後に射撃入力を押しっぱなしにしているとハードローラー走行モード！
+                if (fireDown && localPlayer.rollerSwinging <= 0 && !localPlayer.isSubmerged) {
                     localPlayer.isRolling = true;
-                    const horizSpeed = Math.hypot(localPlayer.vel.x, localPlayer.vel.z);
-                    // ローラードラム回転アニメ
-                    localPlayer.model.rollerDrumPivot.rotation.x -= horizSpeed * dt * 2.5;
-                    localPlayer.model.rollerGroup.rotation.set(0.22, 0, 0);
-                    localPlayer.model.rollerGroup.position.set(0, 0.75, -0.35);
+                    const hasInk = localPlayer.ink >= 0.6;
+                    localPlayer.isRollingDry = !hasInk;
 
-                    if (horizSpeed > 0.4 && localPlayer.onGround) {
+                    const horizSpeed = Math.hypot(localPlayer.vel.x, localPlayer.vel.z);
+                    if (hasInk && horizSpeed > 0.4 && localPlayer.onGround) {
                         localPlayer.ink = Math.max(0, localPlayer.ink - 5.5 * dt);
                         localPlayer.rollPaintAccum += dt;
                         if (localPlayer.rollPaintAccum >= 0.055) {
@@ -2261,10 +2260,11 @@
                             }
                         }
                     }
-                    // 接触した敵を轢いて一撃撃破（125ダメージ）
-                    checkRollerRunOver();
+                    // インクあり時は一撃(125)、インク切れ時は弱い体当たり(25)
+                    checkRollerRunOver(localPlayer.isRollingDry ? 25 : 125);
                 } else {
                     localPlayer.isRolling = false;
+                    localPlayer.isRollingDry = false;
                     // スイング中アニメ（横振り vs 縦振りを明確に区別）
                     if (localPlayer.rollerSwinging > 0) {
                         const p = 1 - (localPlayer.rollerSwinging / Math.max(0.01, localPlayer.rollerSwingDuration));
@@ -2361,12 +2361,12 @@
                     localPlayer.isSubmerged = false;
                     touchControls.squidToggled = false;
                     if (localPlayer.fireCooldown <= 0) {
-                        if (localPlayer.ink < 11.9) {
+                        if (localPlayer.ink < 23.8) {
                             localPlayer.fireCooldown = 0.3;
-                            triggerInkLowAlert('⚠️ 砂不足！ ロックブラストは12%消費します');
+                            triggerInkLowAlert('⚠️ 砂不足！ ロックブラストは24%消費します');
                             return;
                         }
-                        localPlayer.ink = Math.max(0, localPlayer.ink - 11.9);
+                        localPlayer.ink = Math.max(0, localPlayer.ink - 23.8);
                         localPlayer.fireCooldown = 1.10;
                         if (localPlayer.model && localPlayer.model.larv) {
                             localPlayer.model.larv.blastThrowTimer = 0.44;
@@ -2388,7 +2388,7 @@
                             paintRadius: 2.5,
                             maxLife: 0.30,
                             isBlaster: true,
-                            blastRadius: 4.6,
+                            blastRadius: 2.3,
                             trailPaintDist: 1.8,
                             trailPaintRadius: 1.15
                         });
@@ -2537,7 +2537,7 @@
             }
         }
 
-        function checkRollerRunOver() {
+        function checkRollerRunOver(dmg = 125) {
             if (localPlayer.rollHitCooldown > 0) return;
             const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
             const rollerPos = localPlayer.pos.clone().addScaledVector(fwd, 0.85);
@@ -2545,7 +2545,7 @@
             if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
                 if (rollerPos.distanceTo(remotePlayer.pos) <= 1.25) {
                     localPlayer.rollHitCooldown = 0.6;
-                    dealDamageToEnemy(125, remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.8, 0)));
+                    dealDamageToEnemy(dmg, remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.8, 0)));
                 }
             }
             if (gameState.isSolo) {
@@ -2553,7 +2553,7 @@
                     if (bot.isDead) return;
                     if (rollerPos.distanceTo(bot.pos) <= 1.25) {
                         localPlayer.rollHitCooldown = 0.5;
-                        damageDummyBot(bot, 125);
+                        damageDummyBot(bot, dmg);
                     }
                 });
             }
@@ -2898,9 +2898,9 @@
             );
             fireM.position.copy(pos);
             scene.add(fireM);
-            effects.push({ type: 'sphere', mesh: fireM, maxRadius: 4.1, elapsed: 0, duration: 0.38 });
+            effects.push({ type: 'sphere', mesh: fireM, maxRadius: 2.4, elapsed: 0, duration: 0.34 });
 
-            spawnShockwaveRing(pos, 4.6, b.team, 0.38);
+            spawnShockwaveRing(pos, 2.5, b.team, 0.34);
             spawnRichDebris(pos, 26, 5.2, 3.2, 'blast', 1.35);
             spawnRichDebris(pos, 12, 4.5, 2.8, 'spark', 1.05);
             spawnRichDebris(pos, 10, 2.2, 2.0, 'smoke', 1.3);
@@ -2919,7 +2919,7 @@
             }
 
             if (b.isLocal || gameState.isSolo) {
-                paintRadialSplash(pos, 3.2, b.team, b.isLocal && !gameState.isSolo);
+                paintRadialSplash(pos, 1.8, b.team, b.isLocal && !gameState.isSolo);
             }
 
             // 自分が撃ったブラスターの周囲爆風（55ダメージ）
@@ -3420,7 +3420,8 @@
                     maxSpeed = 1.9;                                // 未塗装床での潜伏・未塗装からの潜伏ジャンプは低速のまま
                 }
             } else if (localPlayer.isRolling) {
-                maxSpeed = localPlayer.onEnemyInk ? 3.1 : 4.3;     // ローラーのコロコロ塗り走行
+                const baseRollSpd = localPlayer.onEnemyInk ? 3.1 : 4.3;
+                maxSpeed = localPlayer.isRollingDry ? (baseRollSpd * 0.5) : baseRollSpd; // インク切れ時は移動速度半減
             } else if (localPlayer.isCharging) {
                 maxSpeed = 1.5;                                    // チャージャー溜め中
             } else if (isBlasterRecovery) {
@@ -3655,6 +3656,7 @@
                     chargeAmount: localPlayer.chargeAmount,
                     blastCooldown: localPlayer.fireCooldown,
                     isRolling: localPlayer.isRolling,
+                    isRollingDry: localPlayer.isRollingDry,
                     rollerSwingProgress: localPlayer.rollerSwinging > 0
                         ? (1.0 - localPlayer.rollerSwinging / Math.max(0.01, localPlayer.rollerSwingDuration))
                         : -1,
@@ -4059,7 +4061,7 @@
                         SoundFX.playShoot();
                         spawnInkBullet({
                             origin, velocity: vel, team: gameState.enemyTeam, isLocal: false,
-                            gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 4.6
+                            gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 2.3
                         });
                     } else if (data.wep === 'roller') {
                         spawnInkBullet({

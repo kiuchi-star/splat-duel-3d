@@ -1108,6 +1108,7 @@
         const chargeAmount = (opts && typeof opts.chargeAmount === 'number') ? opts.chargeAmount : 0;
         const blastCooldown = (opts && typeof opts.blastCooldown === 'number') ? opts.blastCooldown : 0;
         const isRolling = !!(opts && opts.isRolling);
+        const isRollingDry = !!(opts && opts.isRollingDry);
         const rollerSwingProgress = (opts && typeof opts.rollerSwingProgress === 'number') ? opts.rollerSwingProgress : -1;
         const rollerSwingType = (opts && opts.rollerSwingType) ? opts.rollerSwingType : 'horizontal';
 
@@ -1283,9 +1284,9 @@
                     lArmX = 0.25; lArmZ = -2.65;
                     rArmX = 0.25; rArmZ =  2.65;
                 } else if (isRolling) {
-                    // 【ハードローラー】丸まって青い3重オーラ＆青いメタリック尻尾で高速ローリング！
+                    // 【ハードローラー】丸まってローリング（インク切れ時はオーラ消滅＆低速回転）
                     isHardRolling = true;
-                    tailGlowMode = 2;
+                    tailGlowMode = isRollingDry ? 0 : 2;
                     forceEyesClosed = true;
                     targetY = -0.14;
                     bodyScaleX = 0.94;
@@ -1293,8 +1294,9 @@
                     bodyScaleZ = 0.94;
                     lArmX = 0.15; lArmZ = -2.85;
                     rArmX = 0.15; rArmZ =  2.85;
-                    inst.rollerAuraGroup.visible = true;
-                    inst.rollerSpin += dt * Math.max(12.0, horizSpeed * 3.8);
+                    inst.rollerAuraGroup.visible = !isRollingDry;
+                    const spinRate = isRollingDry ? Math.max(3.5, horizSpeed * 2.4) : Math.max(11.0, horizSpeed * 3.6);
+                    inst.rollerSpin = (inst.rollerSpin + dt * spinRate) % (Math.PI * 2);
                     targetActionPitch = inst.rollerSpin;
                 }
             }
@@ -1306,7 +1308,12 @@
         if (isIronTailSwinging || isHardRolling) {
             inst.poseRotX = targetActionPitch;
         } else {
-            inst.poseRotX += (targetActionPitch - inst.poseRotX) * lerpRate;
+            // 回転終了時に最短角度で0へ戻す（蓄積角による高速逆回転バグを完全防止）
+            inst.rollerSpin = 0;
+            let diffX = targetActionPitch - inst.poseRotX;
+            while (diffX > Math.PI) diffX -= Math.PI * 2;
+            while (diffX < -Math.PI) diffX += Math.PI * 2;
+            inst.poseRotX += diffX * lerpRate;
         }
         inst.poseRotY += (targetRootYaw - inst.poseRotY) * lerpRate;
 
