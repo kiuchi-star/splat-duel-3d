@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SPLAT DUEL 3D - 1on1 オンライン塗り対戦</title>
+    <title>SAND DUEL 3D - ヨーギラス 1on1 砂まき対戦</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -204,7 +204,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block shadow-[0_0_8px_#ff3d7f]"></span>
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-black tracking-tight italic bg-gradient-to-r from-cyan-300 via-white to-pink-400 bg-clip-text text-transparent">
-                        SPLAT DUEL 3D
+                        SAND DUEL 3D
                     </h1>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2">
@@ -225,7 +225,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <h2 class="text-sm font-black text-slate-200 flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-xs">STEP 1</span>
-                        <span>メインブキを選択（すべてサブ「スプラッシュボム」付き！）</span>
+                        <span>メインブキを選択（すべてサブ「サンドボム」付き！）</span>
                     </h2>
                     <span class="text-[11px] text-amber-300 font-bold">※ソロ練習中は 1〜4 キーでいつでも持ち替え可能</span>
                 </div>
@@ -254,13 +254,13 @@
                                    class="w-full text-center text-2xl font-black tracking-[0.25em] bg-slate-950 border-2 border-slate-600 focus:border-cyan-400 focus:outline-none rounded-xl py-2 text-white" />
                         </div>
                         <div class="flex-1 grid grid-cols-2 gap-2.5">
-                            <button id="btn-host" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-cyan-300 to-cyan-500 text-slate-950 font-black text-sm flex flex-col items-center justify-center">
+                            <button id="btn-host" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-sm flex flex-col items-center justify-center">
                                 <span>部屋を作る</span>
-                                <span class="text-[10px] font-bold opacity-80">ホスト（シアン）</span>
+                                <span class="text-[10px] font-bold opacity-80">ホスト（ゴールド砂）</span>
                             </button>
-                            <button id="btn-guest" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 text-white font-black text-sm flex flex-col items-center justify-center">
+                            <button id="btn-guest" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-sm flex flex-col items-center justify-center">
                                 <span>部屋に入る</span>
-                                <span class="text-[10px] font-bold opacity-85">ゲスト（マゼンタ）</span>
+                                <span class="text-[10px] font-bold opacity-85">ゲスト（クリムゾン砂）</span>
                             </button>
                         </div>
                     </div>
@@ -277,7 +277,7 @@
                     <div>
                         <span class="text-xs font-black text-emerald-300 block mb-1">🎯 1人ですぐ試射＆ボム・感度テスト</span>
                         <p class="text-[11px] text-slate-300 leading-relaxed">
-                            AIダミーBOT 3体相手に全4ブキとスプラッシュボム、壁登り、マウス感度を自由に試せます。
+                            AIダミーBOT 3体相手に全4ブキとサンドボム、砂の壁登り、マウス感度を自由に試せます。
                         </p>
                     </div>
                     <button id="btn-solo" class="splat-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-slate-950 font-black text-base flex items-center justify-center gap-2">
@@ -290,10 +290,10 @@
             <div class="mt-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div><span class="text-cyan-300 font-black">PC移動</span> : WASD / Spaceジャンプ</div>
                 <div><span class="text-cyan-300 font-black">PC攻撃</span> : 左クリック / 右クリ:ボム</div>
-                <div><span class="text-pink-300 font-black">イカ潜伏</span> : Shift長押し（高速スイム）</div>
+                <div><span class="text-pink-300 font-black">地中潜り</span> : Shift長押し（高速潜行）</div>
                 <div><span class="text-amber-300 font-black">スマホ</span> : 左スティック＋傾けてジャイロ視点</div>
                 <div class="col-span-2 sm:col-span-4 text-slate-400 border-t border-slate-800/80 pt-1.5 flex flex-wrap justify-between gap-2">
-                    <span>💡 ヒト歩きは遅め・<b class="text-cyan-300">インクを塗って潜ると約2.7倍速</b>で高速移動＆壁登り！</span>
+                    <span>💡 地上歩きは遅め・<b class="text-amber-300">砂を撒いて地中に潜ると約2.7倍速</b>で高速潜行＆壁登り！（潜伏中は頭の角が見えます）</span>
                     <span>💡 スマホは<b class="text-amber-300">本体を傾けてジャイロ照準</b>＋右画面スワイプで大きく旋回、「🎯視点リセット」で正面補正！</span>
                 </div>
             </div>
@@ -305,9 +305,9 @@
         <!-- 上部中央：スリムなタイマー＆塗り面積ゲージ -->
         <div class="w-full max-w-[270px] sm:max-w-sm mx-auto pt-1.5 sm:pt-2 px-2 flex flex-col items-center gap-0.5">
             <div class="flex items-center justify-between w-full text-[10px] sm:text-xs font-black drop-shadow">
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-cyan-400/40">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00e5ff]"></span>
-                    <span id="hud-pct-cyan" class="text-cyan-300 text-xs sm:text-sm">0.0%</span>
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-amber-400/50">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
+                    <span id="hud-pct-cyan" class="text-amber-300 text-xs sm:text-sm">0.0%</span>
                 </div>
 
                 <!-- 残り時間 -->
@@ -315,17 +315,17 @@
                     <span id="hud-timer" class="text-base sm:text-xl font-black tracking-wider text-white leading-none">90</span>
                 </div>
 
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-pink-500/40">
-                    <span id="hud-pct-magenta" class="text-pink-400 text-xs sm:text-sm">0.0%</span>
-                    <span class="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_6px_#ff3d7f]"></span>
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-rose-500/50">
+                    <span id="hud-pct-magenta" class="text-rose-400 text-xs sm:text-sm">0.0%</span>
+                    <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#e11d48]"></span>
                 </div>
             </div>
 
             <!-- 塗り率バー（極細） -->
             <div class="w-full h-1.5 sm:h-2 bg-slate-950/75 rounded-full overflow-hidden border border-slate-700/70 flex p-[1px]">
-                <div id="bar-cyan" class="h-full bg-gradient-to-r from-cyan-500 to-teal-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
                 <div class="flex-1"></div>
-                <div id="bar-magenta" class="h-full bg-gradient-to-l from-rose-600 to-pink-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
 
@@ -379,10 +379,10 @@
         <!-- インク不足警告 / 状態ピル（極小・邪魔にならない下部スリムバー直上） -->
         <div class="fixed bottom-12 sm:bottom-14 inset-x-0 flex flex-col items-center gap-0.5 pointer-events-none">
             <div id="ink-low-alert" class="px-2.5 py-0.5 rounded-full bg-rose-600/85 border border-amber-300/80 text-[10px] font-black tracking-wider text-white shadow opacity-0 transition-opacity">
-                ⚠️ INK LOW!
+                ⚠️ SAND LOW!
             </div>
             <div id="status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-950/60 text-[10px] font-bold tracking-wide text-slate-200/90 opacity-0 transition-opacity">
-                🦑 潜伏中
+                🦏 地中潜り中
             </div>
         </div>
 
@@ -424,16 +424,18 @@
                 </svg>
             </button>
 
-            <!-- 🦑 潜伏ボタン（SVGイカアイコンのみ・自由配置対応） -->
-            <button id="btn-touch-squid" data-hud-id="squid" aria-label="イカ潜伏"
-                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[60px] h-[60px] bg-pink-500/85 border-2 border-white/90 text-white shadow-[0_0_14px_rgba(236,72,153,0.5)]">
-                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5C8.5 2.5 5.5 6.8 5.5 11.2c0 2.3 1.4 3.5 3 3.9l-.6 4.2c-.1.7.5 1.2 1.1.9l1.4-.7.6 1.6c.3.7 1.3.7 1.6 0l.6-1.6 1.4.7c.6.3 1.2-.2 1.1-.9l-.6-4.2c1.6-.4 3-1.6 3-3.9C18.5 6.8 15.5 2.5 12 2.5zm-2 8.7a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/>
+            <!-- 🦏 地中潜りボタン（地面から突き出る角SVGアイコン・自由配置対応） -->
+            <button id="btn-touch-squid" data-hud-id="squid" aria-label="地中潜り"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[60px] h-[60px] bg-emerald-600/85 border-2 border-white/90 text-white shadow-[0_0_14px_rgba(16,185,129,0.5)]">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3L8.5 15h7L12 3z" fill="currentColor" fill-opacity="0.35"></path>
+                    <path d="M4 17c2.5-1.5 5.5-2 8-2s5.5.5 8 2"></path>
+                    <path d="M6 20c2-1 4-1.3 6-1.3s4 .3 6 1.3" opacity="0.7"></path>
                 </svg>
             </button>
 
             <!-- 💣 ボムボタン（三角錐ボムSVGアイコンのみ・自由配置対応） -->
-            <button id="btn-touch-bomb" data-hud-id="bomb" aria-label="スプラッシュボム"
+            <button id="btn-touch-bomb" data-hud-id="bomb" aria-label="サンドボム"
                     class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[56px] h-[56px] bg-amber-400/85 border-2 border-white/90 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,0.5)]">
                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 4 4 19 20 19" fill="currentColor" fill-opacity="0.25"></polygon>
@@ -502,7 +504,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="text-xs font-black text-cyan-300 flex items-center gap-1.5">
                     <span>🎛️ レイアウト編集</span>
-                    <span id="layout-selected-name" class="px-2 py-0.5 rounded bg-cyan-400/20 text-white border border-cyan-400/40 text-[11px]">射撃ボタン</span>
+                    <span id="layout-selected-name" class="px-2 py-0.5 rounded bg-cyan-400/20 text-white border border-amber-400/50 text-[11px]">射撃ボタン</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button id="btn-layout-reset" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200">
@@ -568,7 +570,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
                         <button id="btn-solo-reset-ink" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-slate-200">
-                            🧹 塗りリセット
+                            🧹 砂リセット
                         </button>
                         <button id="btn-solo-toggle-bot" class="py-1.5 px-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 font-bold text-xs text-white">
                             🤖 BOT: ON
@@ -577,7 +579,7 @@
                 </div>
 
                 <!-- 🎛️ 操作ボタンレイアウト編集＆クイックアクション -->
-                <div class="bg-slate-950/80 border border-cyan-400/40 rounded-2xl p-3 space-y-2">
+                <div class="bg-slate-950/80 border border-amber-400/50 rounded-2xl p-3 space-y-2">
                     <button id="btn-open-layout-editor" class="splat-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5">
                         <span>🎛️ ボタン配置・サイズ・透過度をカスタム編集</span>
                     </button>
@@ -645,10 +647,10 @@
                         </select>
                     </div>
                     <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-bold text-slate-300">タッチ時の「🦑潜伏」ボタン動作</span>
+                        <span class="font-bold text-slate-300">タッチ時の「地中潜り」ボタン動作</span>
                         <select id="select-touch-submerge-mode" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-pink-300">
-                            <option value="hold">押している間だけ潜伏（ホールド）</option>
-                            <option value="toggle">タップで潜伏ON/OFF切替（トグル）</option>
+                            <option value="hold">押している間だけ潜る（ホールド）</option>
+                            <option value="toggle">タップで潜りON/OFF切替（トグル）</option>
                         </select>
                     </div>
                     <label class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-slate-800/80 cursor-pointer">
@@ -685,11 +687,11 @@
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-2 cursor-pointer">
                             <input type="radio" name="rmb-bind" value="bomb" checked class="accent-amber-400" />
-                            <span class="font-bold">スプラッシュボム<br><span class="text-[10px] text-slate-400">(推奨・潜伏はShift)</span></span>
+                            <span class="font-bold">サンドボム<br><span class="text-[10px] text-slate-400">(推奨・潜伏はShift)</span></span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-2 cursor-pointer">
                             <input type="radio" name="rmb-bind" value="submerge" class="accent-cyan-400" />
-                            <span class="font-bold">イカ潜伏<br><span class="text-[10px] text-slate-400">(ボムはQ/Eキー)</span></span>
+                            <span class="font-bold">地中潜り<br><span class="text-[10px] text-slate-400">(ボムはQ/Eキー)</span></span>
                         </label>
                     </div>
                 </div>
@@ -719,26 +721,26 @@
     <!-- ==================== 試合結果（リザルト）画面 ==================== -->
     <div id="result-overlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
         <div class="w-full max-w-md bg-slate-900 border-2 border-slate-700 rounded-3xl p-7 text-center shadow-2xl animate-pop">
-            <p class="text-xs font-black tracking-widest text-amber-400 mb-1">TIME UP! - ナワバリ最終判定</p>
+            <p class="text-xs font-black tracking-widest text-amber-400 mb-1">TIME UP! - 砂まき最終判定</p>
             <h2 id="result-title" class="text-4xl font-black mb-4 text-white">WIN!</h2>
 
             <!-- 塗り面積バー -->
             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
                 <div class="flex justify-between items-end mb-2">
                     <div class="text-left">
-                        <span class="text-xs font-bold text-cyan-300 block">CYAN</span>
+                        <span class="text-xs font-bold text-cyan-300 block">GOLD SAND</span>
                         <span id="res-pct-cyan" class="text-3xl font-black text-cyan-400">0.0%</span>
                     </div>
                     <span class="text-xs font-bold text-slate-500 pb-1">VS</span>
                     <div class="text-right">
-                        <span class="text-xs font-bold text-pink-300 block">MAGENTA</span>
+                        <span class="text-xs font-bold text-pink-300 block">CRIMSON SAND</span>
                         <span id="res-pct-magenta" class="text-3xl font-black text-pink-400">0.0%</span>
                     </div>
                 </div>
                 <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden flex p-0.5">
-                    <div id="res-bar-cyan" class="h-full bg-gradient-to-r from-cyan-500 to-teal-300 rounded-l-full" style="width: 50%"></div>
+                    <div id="res-bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full" style="width: 50%"></div>
                     <div class="flex-1"></div>
-                    <div id="res-bar-magenta" class="h-full bg-gradient-to-l from-rose-600 to-pink-400 rounded-r-full" style="width: 50%"></div>
+                    <div id="res-bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full" style="width: 50%"></div>
                 </div>
             </div>
 
@@ -761,10 +763,10 @@
 
     <script>
         /**
-         * SPLAT DUEL 3D - Ver 2.0 大型アップデート版
+         * SAND DUEL 3D - Ver 2.0 大型アップデート版
          * 1. 適正化された球面座標マウス視点操作（スパイク除去・生入力・設定UI・視差補正）
          * 2. 4種のメインブキ（シューター / ローラー / チャージャー / ブラスター）
-         * 3. サブウェポン「スプラッシュボム」（放物線ガイド・バウンド物理・起爆カウント・65%消費）
+         * 3. サブウェポン「サンドボム」（放物線ガイド・バウンド物理・起爆カウント・65%消費）
          * 4. Web Audio API プロシージャル効果音 ＆ Three.js CanvasTexture ＆ PeerJS P2P同期
          */
 
@@ -774,19 +776,23 @@
 
         const TEAM_CONFIG = {
             [TEAM_CYAN]: {
-                name: 'CYAN',
-                hex: '#00e5ff',
-                colorInt: 0x00e5ff,
-                badgeClass: 'bg-cyan-400 text-slate-950',
-                barColor: '#22d3ee',
+                name: 'GOLD SAND',
+                hex: '#f59e0b',
+                grainLight: '#fde68a',
+                grainDark: '#b45309',
+                colorInt: 0xf59e0b,
+                badgeClass: 'bg-amber-400 text-slate-950',
+                barColor: '#f59e0b',
                 spawn: { x: 0, y: 0, z: 15.5, yaw: 0 }
             },
             [TEAM_MAGENTA]: {
-                name: 'MAGENTA',
-                hex: '#ff3d7f',
-                colorInt: 0xff3d7f,
-                badgeClass: 'bg-pink-500 text-white',
-                barColor: '#f43f5e',
+                name: 'CRIMSON SAND',
+                hex: '#e11d48',
+                grainLight: '#fda4af',
+                grainDark: '#881337',
+                colorInt: 0xe11d48,
+                badgeClass: 'bg-rose-600 text-white',
+                barColor: '#e11d48',
                 spawn: { x: 0, y: 0, z: -15.5, yaw: Math.PI }
             }
         };
@@ -794,7 +800,7 @@
         const ARENA_SIZE = 38;            // 1on1で撃ち合いが起きやすい38m×38mアリーナ
         const MATCH_DURATION = 90;        // 試合時間90秒
         const GRAVITY = 28.0;
-        const BOMB_INK_COST = 65.0;       // スプラッシュボムのインク消費65%
+        const BOMB_INK_COST = 65.0;       // サンドボムのインク消費65%
         const BASE_MOUSE_SENS = 0.0018;   // 基準マウス感度 (rad/px)
 
         // 4種類のメインブキ定義
@@ -802,37 +808,37 @@
             shooter: {
                 id: 'shooter',
                 keyNum: '1',
-                name: 'スプラシューター',
+                name: 'サンドシューター',
                 shortName: 'シューター',
                 role: 'バランス連射型',
-                desc: 'フルオート連射で近〜中距離の塗りと撃ち合いを両立する万能ブキ。3発命中で撃破！',
+                desc: '高圧の砂弾をフルオート連射！近〜中距離の砂まきと撃ち合いを両立する万能ブキ。3発命中で撃破！',
                 stats: { range: 62, power: 58, paint: 75 }
             },
             roller: {
                 id: 'roller',
                 keyNum: '2',
-                name: 'スプラローラー',
+                name: 'サンドローラー',
                 shortName: 'ローラー',
-                role: '広範囲塗り＆近接一撃',
-                desc: '地上はワイドなヨコ振り、空中は遠くへ飛ぶタテ振り！押しっぱなしでコロコロ塗り走行＆轢き一撃！',
+                role: '広範囲砂まき＆近接一撃',
+                desc: '地上はワイドなヨコ振り、空中は遠くへ飛ぶタテ振り！押しっぱなしで砂を敷きながら突進＆轢き一撃！',
                 stats: { range: 44, power: 95, paint: 96 }
             },
             charger: {
                 id: 'charger',
                 keyNum: '3',
-                name: 'スプラチャージャー',
+                name: 'サンドチャージャー',
                 shortName: 'チャージャー',
-                role: '遠距離狙撃＆直線道塗り',
-                desc: '長押しでパワーを溜め、離して超高速ビーム発射！フルチャージで140ダメージ一撃必殺＆直線塗り！',
+                role: '遠距離狙撃＆直線砂道',
+                desc: '長押しで砂圧を溜め、離して超高速サンドビーム発射！フルチャージで140ダメージ一撃必殺＆直線砂道！',
                 stats: { range: 98, power: 100, paint: 68 }
             },
             blaster: {
                 id: 'blaster',
                 keyNum: '4',
-                name: 'ホットブラスター',
+                name: 'サンドブラスター',
                 shortName: 'ブラスター',
                 role: '空中炸裂・遮蔽物裏攻撃',
-                desc: '一定距離でパンッと爆発する炸裂インク弾！直撃125ダメージ即死、壁裏にも爆風55ダメージ！',
+                desc: '一定距離でドカンと炸裂する圧縮砂塊！直撃125ダメージ即死、壁裏にも砂嵐爆風55ダメージ！',
                 stats: { range: 56, power: 88, paint: 62 }
             }
         };
@@ -1061,7 +1067,7 @@
                 osc.start(t);
                 osc.stop(t + 0.065);
             },
-            // スプラッシュボム大爆発音
+            // サンドボム大爆発音
             playBombExplode() {
                 if (userSettings.volume <= 0) return;
                 this.ensure();
@@ -1119,7 +1125,7 @@
                 osc.start(t);
                 osc.stop(t + 0.16);
             },
-            // イカ潜伏ちゃぷん音
+            // 地中潜りちゃぷん音
             playSubmerge(entering = true) {
                 if (userSettings.volume <= 0) return;
                 this.ensure();
@@ -1310,7 +1316,7 @@
         }
 
         let inkLowTimer = null;
-        function triggerInkLowAlert(msg = '⚠️ INK LOW!（ボムには65%必要 / Shiftで潜伏回復）') {
+        function triggerInkLowAlert(msg = '⚠️ SAND LOW!（ボムには65%必要 / Shiftで潜伏回復）') {
             SoundFX.playInkLow();
             const el = document.getElementById('ink-low-alert');
             el.textContent = msg;
@@ -1543,11 +1549,19 @@
                 }
             }
 
-            // 艶やかなインクハイライト
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.17)';
-            ctx.beginPath();
-            ctx.ellipse(cx - rx * 0.22, cy - ry * 0.22, rx * 0.34, ry * 0.22, -0.4, 0, Math.PI * 2);
-            ctx.fill();
+            // ザラザラした砂粒テクスチャ（明暗の砂粒をランダム散布）
+            const grainCount = Math.min(28, Math.max(8, Math.round(rAvg * 0.9)));
+            for (let i = 0; i < grainCount; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const d = Math.sqrt(Math.random()) * 0.92;
+                const gx = cx + Math.cos(a) * rx * d;
+                const gy = cy + Math.sin(a) * ry * d;
+                const gs = Math.max(1.1, rAvg * (0.04 + Math.random() * 0.05));
+                ctx.fillStyle = (i % 2 === 0) ? (cfg.grainLight || '#fde68a') : (cfg.grainDark || '#78350f');
+                ctx.globalAlpha = 0.55;
+                ctx.fillRect(gx, gy, gs, gs);
+            }
+            ctx.globalAlpha = 1.0;
             ctx.restore();
 
             surface.texture.needsUpdate = true;
@@ -1725,31 +1739,60 @@
         }
 
         // ==================== キャラクター＆4種ブキ専用3Dモデル生成 ====================
+        /**
+         * ヨーギラス風プレースホルダーモデル生成
+         * ※ 後日カスタム3Dモデル（GLB/GLTF等）を送っていただいたら、この関数内の human / squid 部分を差し替えるだけで反映できます
+         */
         function buildPlayerModel(team) {
             const cfg = TEAM_CONFIG[team];
             const root = new THREE.Group();
 
             const human = new THREE.Group();
-            const teamMat = new THREE.MeshStandardMaterial({ color: cfg.colorInt, roughness: 0.28 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 });
-            const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.65 });
-            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.55 });
+            const teamMat = new THREE.MeshStandardMaterial({ color: cfg.colorInt, roughness: 0.85 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.55 });
+            // ヨーギラス風カラー（薄緑の体＋お腹の赤ひし形＋角）
+            const bodyGreenMat = new THREE.MeshStandardMaterial({ color: 0x84a972, roughness: 0.72 });
+            const bellyRedMat = new THREE.MeshStandardMaterial({ color: 0xc84b4b, roughness: 0.75 });
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
 
-            // 胴体・頭部・キャップ
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.40, 0.92, 14), darkMat);
-            torso.position.y = 0.64;
+            // 胴体（ずんぐりしたヨーギラス体型）
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.82, 14), bodyGreenMat);
+            torso.position.y = 0.56;
             torso.castShadow = true;
             human.add(torso);
 
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), skinMat);
-            head.position.y = 1.36;
+            // お腹の赤いひし形模様
+            const belly = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.30, 0.12), bellyRedMat);
+            belly.position.set(0, 0.54, -0.36);
+            belly.rotation.z = Math.PI / 4;
+            human.add(belly);
+
+            // 頭部
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 16), bodyGreenMat);
+            head.position.y = 1.24;
             head.castShadow = true;
             human.add(head);
 
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), teamMat);
-            cap.position.y = 1.39;
-            cap.rotation.x = 0.18;
-            human.add(cap);
+            // ヨーギラスの頭の角（後ろ斜め上に突き出る）
+            const headHorn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 8), bodyGreenMat);
+            headHorn.position.set(0, 1.66, 0.08);
+            headHorn.rotation.x = 0.35;
+            headHorn.castShadow = true;
+            human.add(headHorn);
+
+            // チーム識別用スカーフ／首輪（砂チームカラー）
+            const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.075, 8, 18), teamMat);
+            scarf.rotation.x = Math.PI / 2;
+            scarf.position.y = 0.96;
+            human.add(scarf);
+
+            // 目（前向き）
+            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
+            eyeL.position.set(-0.14, 1.28, -0.33);
+            const eyeR = eyeL.clone();
+            eyeR.position.x = 0.14;
+            human.add(eyeL, eyeR);
 
             // 背中のインクタンク（65%ボム消費目盛りリング付き！）
             const tankGroup = new THREE.Group();
@@ -1846,20 +1889,39 @@
 
             root.add(human);
 
-            // --- イカ潜伏フォーム ---
+            // --- 地中潜りフォーム（ヨーギラスの頭の角が砂から飛び出す！完全ステルスなし） ---
             const squid = new THREE.Group();
             const squidMat = new THREE.MeshStandardMaterial({
                 color: cfg.colorInt,
-                emissive: cfg.colorInt,
-                emissiveIntensity: 0.28,
-                transparent: true,
-                opacity: 0.92
+                roughness: 0.9
             });
-            const squidBody = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.78, 12), squidMat);
-            squidBody.rotation.x = -Math.PI / 2;
-            squidBody.scale.set(1.12, 1.0, 0.40);
-            squidBody.position.y = 0.15;
-            squid.add(squidBody);
+            // 砂の盛り上がり（潜っている足元の砂山）
+            const sandMound = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.24, 0.52, 0.20, 14),
+                squidMat
+            );
+            sandMound.position.y = 0.10;
+            squid.add(sandMound);
+
+            // 地面からしっかり飛び出すヨーギラスの頭の角
+            const burrowHorn = new THREE.Mesh(
+                new THREE.ConeGeometry(0.16, 0.62, 8),
+                bodyGreenMat
+            );
+            burrowHorn.position.set(0, 0.44, 0.04);
+            burrowHorn.rotation.x = 0.28;
+            burrowHorn.castShadow = true;
+            squid.add(burrowHorn);
+
+            // 角の根元のチームカラー帯（遠くからでも敵味方が判別できる）
+            const hornRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.19, 0.045, 6, 14),
+                squidMat
+            );
+            hornRing.rotation.x = Math.PI / 2;
+            hornRing.position.y = 0.20;
+            squid.add(hornRing);
+
             squid.visible = false;
             root.add(squid);
 
@@ -1919,7 +1981,7 @@
             localPlayer.laserLine = createLaser(TEAM_CONFIG[TEAM_CYAN].colorInt);
             remotePlayer.laserLine = createLaser(TEAM_CONFIG[TEAM_MAGENTA].colorInt);
 
-            // スプラッシュボム投擲予測ガイドライン（点線風ライン＋着地リング）
+            // サンドボム投擲予測ガイドライン（点線風ライン＋着地リング）
             const arcPoints = [];
             for (let i = 0; i < 28; i++) arcPoints.push(new THREE.Vector3());
             const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPoints);
@@ -2030,8 +2092,8 @@
                 new THREE.MeshStandardMaterial({
                     color: cfg.colorInt,
                     emissive: cfg.colorInt,
-                    emissiveIntensity: isBlaster ? 0.65 : 0.35,
-                    roughness: 0.2
+                    emissiveIntensity: isBlaster ? 0.25 : 0.12,
+                    roughness: 0.92
                 })
             );
             mesh.position.copy(origin);
@@ -2237,7 +2299,7 @@
                     if (localPlayer.fireCooldown <= 0) {
                         if (localPlayer.ink < 1.1) {
                             localPlayer.fireCooldown = 0.22;
-                            triggerInkLowAlert('⚠️ インク切れ！ Shiftキーで自陣インクに潜って回復！');
+                            triggerInkLowAlert('⚠️ 砂切れ！ Shiftキーで自分の砂に潜って補充！');
                             return;
                         }
                         localPlayer.ink = Math.max(0, localPlayer.ink - 1.1);
@@ -2288,7 +2350,7 @@
                     touchControls.squidToggled = false;
                     if (localPlayer.ink < 8.5) {
                         localPlayer.fireCooldown = 0.25;
-                        triggerInkLowAlert('⚠️ インク不足！ Shiftで潜伏回復しよう');
+                        triggerInkLowAlert('⚠️ 砂不足！ Shiftで潜伏回復しよう');
                     } else {
                         localPlayer.ink = Math.max(0, localPlayer.ink - 8.5);
                         const isVertical = !localPlayer.onGround; // ジャンプ中はタテ振り！
@@ -2404,7 +2466,7 @@
                     touchControls.squidToggled = false;
                     if (!localPlayer.isCharging) {
                         if (localPlayer.ink < 4.0) {
-                            triggerInkLowAlert('⚠️ インク不足！ チャージできません');
+                            triggerInkLowAlert('⚠️ 砂不足！ チャージできません');
                         } else {
                             localPlayer.isCharging = true;
                             localPlayer.chargeAmount = 0;
@@ -2466,7 +2528,7 @@
                     if (localPlayer.fireCooldown <= 0) {
                         if (localPlayer.ink < 7.0) {
                             localPlayer.fireCooldown = 0.3;
-                            triggerInkLowAlert('⚠️ インク不足！ ブラスターは7%消費します');
+                            triggerInkLowAlert('⚠️ 砂不足！ ブラスターは7%消費します');
                             return;
                         }
                         localPlayer.ink = Math.max(0, localPlayer.ink - 7.0);
@@ -2653,7 +2715,7 @@
             sendNetData({ type: 'hit', dmg });
         }
 
-        // ==================== サブウェポン「スプラッシュボム」実装 ====================
+        // ==================== サブウェポン「サンドボム」実装 ====================
         function getBombThrowVelocity() {
             const aimDir = getAimDirection(localPlayer.yaw, localPlayer.pitch);
             // 下向きに投げれば地面を滑る「ボムコロ」、上向きなら遠くへ飛ぶ放物線
@@ -2742,7 +2804,7 @@
         }
 
         /**
-         * 三角錐（四面体＋ネオンフレーム）の3Dスプラッシュボムを生成
+         * 三角錐（四面体＋ネオンフレーム）の3Dサンドボムを生成
          */
         function spawnSplatBomb(origin, velocity, team, isOwner) {
             const cfg = TEAM_CONFIG[team];
@@ -2898,7 +2960,7 @@
                     bm.coreMat.emissive.setHex(flash ? 0xffffff : TEAM_CONFIG[bm.team].colorInt);
                 }
 
-                // 1.0秒経過でスプラッシュボム大爆発！
+                // 1.0秒経過でサンドボム大爆発！
                 if (bm.fuseTimer >= 1.0 || bm.maxTotalLife <= 0) {
                     detonateSplatBomb(bm);
                     scene.remove(bm.group);
@@ -3239,7 +3301,7 @@
                     });
                 }
 
-                // AIスプラッシュボム投擲（ときどきボムを投げてくる）
+                // AIサンドボム投擲（ときどきボムを投げてくる）
                 bot.bombTimer -= dt;
                 if (bot.bombTimer <= 0) {
                     bot.bombTimer = 7.5 + Math.random() * 3.5;
@@ -3254,7 +3316,7 @@
             });
         }
 
-        // ==================== プレイヤー物理・イカ潜伏・壁登り・被ダメージ ====================
+        // ==================== プレイヤー物理・地中潜り・壁登り・被ダメージ ====================
         function applyDamageToLocal(dmg) {
             if (localPlayer.isDead || gameState.mode !== 'playing') return;
             localPlayer.hp = Math.max(0, localPlayer.hp - dmg);
@@ -3337,7 +3399,7 @@
 
             applyContinuousTiltGyro(dt);
 
-            // イカ潜伏入力（Shift長押しは純粋に潜伏専用・ジャンプとは完全分離）
+            // 地中潜り入力（Shift長押しは純粋に潜伏専用・ジャンプとは完全分離）
             const rmbSubmerge = (userSettings.rmbAction === 'submerge' && mouseState.rightDown);
             const touchSubmerge = (userSettings.touchSubmergeMode === 'toggle')
                 ? touchControls.squidToggled
@@ -3553,7 +3615,7 @@
             if (localPlayer.isSubmerged) {
                 mdl.human.visible = false;
                 mdl.squid.visible = true;
-                mdl.squid.position.y = localPlayer.onMyInk ? -0.08 : 0.02;
+                mdl.squid.position.y = localPlayer.onMyInk ? 0.0 : 0.06;
             } else {
                 mdl.human.visible = true;
                 mdl.squid.visible = false;
@@ -3567,16 +3629,16 @@
             // 状態インジケーター表示
             const pill = document.getElementById('status-pill');
             if (localPlayer.isAimingBomb) {
-                pill.textContent = '💣 スプラッシュボム投擲ガイド中（離して投げる！）';
+                pill.textContent = '💣 サンドボム投擲ガイド中（離して投げる！）';
                 pill.style.opacity = '1';
             } else if (localPlayer.isClimbing) {
                 pill.textContent = '🧗 壁登り中！';
                 pill.style.opacity = '1';
             } else if (localPlayer.isSubmerged && localPlayer.onMyInk) {
-                pill.textContent = '🦑 自陣インク高速スイム中（約2.7倍速・急速回復・ステルス！）';
+                pill.textContent = '🦑 自陣インク高速潜行中（約2.7倍速・急速回復・ステルス！）';
                 pill.style.opacity = '1';
             } else if (localPlayer.onEnemyInk) {
-                pill.textContent = '💦 敵陣インクで鈍足中！ 足元を塗って脱出しよう';
+                pill.textContent = '💦 相手の砂で鈍足中！ 足元に砂を撒いて脱出しよう';
                 pill.style.opacity = '1';
             } else {
                 pill.style.opacity = '0';
@@ -3630,25 +3692,13 @@
                 remotePlayer.laserLine.visible = false;
             }
 
-            // 相手のインク潜伏ステルス処理（静止中は完全透明化！）
+            // 地中潜り中も完全ステルスせず、ヨーギラスの頭の角が常に飛び出して見える
+            mdl.root.visible = true;
             if (remotePlayer.isSubmerged) {
                 mdl.human.visible = false;
-                const moveDelta = remotePlayer.pos.distanceTo(remotePlayer.targetPos);
-                if (remotePlayer.onMyInkForThem) {
-                    if (moveDelta < 0.045) {
-                        mdl.root.visible = false; // 完全ステルス
-                    } else {
-                        mdl.root.visible = true;
-                        mdl.squid.visible = true;
-                        mdl.squidMat.opacity = 0.16;
-                    }
-                } else {
-                    mdl.root.visible = true;
-                    mdl.squid.visible = true;
-                    mdl.squidMat.opacity = 0.88;
-                }
+                mdl.squid.visible = true;
+                mdl.squid.position.y = remotePlayer.onMyInkForThem ? 0.0 : 0.06;
             } else {
-                mdl.root.visible = true;
                 mdl.human.visible = true;
                 mdl.squid.visible = false;
             }
@@ -4397,7 +4447,7 @@
                 }
             } else if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
                 // 相手が自陣インク潜伏ステルス中でなければ表示
-                if (!(remotePlayer.isSubmerged && remotePlayer.onMyInkForThem)) {
+                if (true) {
                     const ex = toMapX(remotePlayer.pos.x);
                     const ey = toMapY(remotePlayer.pos.z);
                     ctx.fillStyle = enHex;
@@ -4733,7 +4783,7 @@
                 }
             );
 
-            // 💣 ボムボタン（長押しで軌道ガイド → 離してスプラッシュボム投擲）
+            // 💣 ボムボタン（長押しで軌道ガイド → 離してサンドボム投擲）
             bindHoldButton(
                 document.getElementById('btn-touch-bomb'),
                 () => { touchControls.bombDown = true; },
@@ -4950,10 +5000,10 @@
 
                 // ソロ練習中は 1〜4 キーで即座にブキ持ち替え
                 if (gameState.mode === 'playing' && gameState.isSolo && !gameState.isPaused) {
-                    if (e.code === 'Digit1') { selectMainWeapon('shooter'); showToast('🔫 スプラシューターに切替', 'info'); }
-                    if (e.code === 'Digit2') { selectMainWeapon('roller');  showToast('🎨 スプラローラーに切替', 'info'); }
-                    if (e.code === 'Digit3') { selectMainWeapon('charger'); showToast('🎯 スプラチャージャーに切替', 'info'); }
-                    if (e.code === 'Digit4') { selectMainWeapon('blaster'); showToast('💥 ホットブラスターに切替', 'info'); }
+                    if (e.code === 'Digit1') { selectMainWeapon('shooter'); showToast('🔫 サンドシューターに切替', 'info'); }
+                    if (e.code === 'Digit2') { selectMainWeapon('roller');  showToast('🎨 サンドローラーに切替', 'info'); }
+                    if (e.code === 'Digit3') { selectMainWeapon('charger'); showToast('🎯 サンドチャージャーに切替', 'info'); }
+                    if (e.code === 'Digit4') { selectMainWeapon('blaster'); showToast('💥 サンドブラスターに切替', 'info'); }
                 }
 
                 // ESCフォールバック
@@ -5163,7 +5213,7 @@
                 showToast(
                     isTouchUIActive()
                         ? '🚀 ソロ練習開始！ 左スティック移動＋スマホを傾けてジャイロ照準！'
-                        : '🚀 ソロ練習開始！ 1〜4キーでブキ切替、Shiftで高速インク潜伏！',
+                        : '🚀 ソロ練習開始！ 1〜4キーでブキ切替、Shiftで高速地中潜り！',
                     'success'
                 );
             });
@@ -5179,7 +5229,7 @@
                 paintSurfaces.forEach(s => s.reset());
                 updateScorePercentages();
                 updateMinimap();
-                showToast('🧹 ステージの塗りをリセットしました', 'info');
+                showToast('🧹 ステージの砂をリセットしました', 'info');
             });
             document.getElementById('btn-solo-toggle-bot').addEventListener('click', (e) => {
                 gameState.soloBotsEnabled = !gameState.soloBotsEnabled;
