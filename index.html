@@ -112,6 +112,45 @@
         .animate-pop {
             animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        /* カスタム配置可能HUDパーツ */
+        .custom-hud-item {
+            position: fixed;
+            transform: translate(-50%, -50%) scale(var(--hud-scale, 1));
+            transform-origin: center center;
+            opacity: var(--hud-opacity, 0.85);
+            touch-action: none;
+            will-change: left, top, transform, opacity;
+        }
+        body.layout-editing .custom-hud-item {
+            pointer-events: auto !important;
+            outline: 2px dashed rgba(255, 255, 255, 0.45);
+            outline-offset: 4px;
+            cursor: grab;
+        }
+        body.layout-editing .custom-hud-item.hud-selected {
+            outline: 2.5px solid #00e5ff !important;
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.65) !important;
+            z-index: 45;
+        }
+        body.layout-editing .custom-hud-item.hud-hidden-edit {
+            opacity: 0.22 !important;
+            filter: grayscale(1);
+        }
+        .icon-action-btn {
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+        }
+        /* レイアウト編集モードの背景グリッド */
+        #layout-editor-grid {
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
         /* カスタムスクロールバー */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
@@ -255,89 +294,57 @@
         </div>
     </div>
 
-    <!-- ==================== 対戦中 HUD ==================== -->
+    <!-- ==================== 対戦中 HUD（ミニマル＆カスタマイズ対応） ==================== -->
     <div id="hud-overlay" class="hidden fixed inset-0 z-20 pointer-events-none">
-        <!-- 上部：タイマー＆塗り面積ゲージ -->
-        <div class="w-full max-w-xl mx-auto pt-2 sm:pt-3 px-3 flex flex-col items-center gap-1">
-            <div class="flex items-center justify-between w-full text-[11px] sm:text-sm font-black drop-shadow">
-                <div class="flex items-center gap-1.5 bg-slate-900/85 px-2.5 py-0.5 sm:py-1 rounded-full border border-cyan-400/50">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00e5ff]"></span>
-                    <span>CYAN</span>
-                    <span id="hud-pct-cyan" class="text-cyan-300 text-sm sm:text-base">0.0%</span>
+        <!-- 上部中央：スリムなタイマー＆塗り面積ゲージ -->
+        <div class="w-full max-w-[270px] sm:max-w-sm mx-auto pt-1.5 sm:pt-2 px-2 flex flex-col items-center gap-0.5">
+            <div class="flex items-center justify-between w-full text-[10px] sm:text-xs font-black drop-shadow">
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-cyan-400/40">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00e5ff]"></span>
+                    <span id="hud-pct-cyan" class="text-cyan-300 text-xs sm:text-sm">0.0%</span>
                 </div>
 
                 <!-- 残り時間 -->
-                <div class="bg-slate-950/90 border-2 border-slate-700 px-3 sm:px-4 py-0.5 sm:py-1 rounded-2xl shadow-lg flex items-center gap-1.5">
-                    <span class="text-[10px] text-slate-400">TIME</span>
-                    <span id="hud-timer" class="text-xl sm:text-3xl font-black tracking-wider text-white">90</span>
+                <div class="bg-slate-950/75 border border-slate-700/80 px-2.5 py-0.5 rounded-xl shadow flex items-center gap-1">
+                    <span id="hud-timer" class="text-base sm:text-xl font-black tracking-wider text-white leading-none">90</span>
                 </div>
 
-                <div class="flex items-center gap-1.5 bg-slate-900/85 px-2.5 py-0.5 sm:py-1 rounded-full border border-pink-500/50">
-                    <span id="hud-pct-magenta" class="text-pink-400 text-sm sm:text-base">0.0%</span>
-                    <span>MAGENTA</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-pink-500 shadow-[0_0_8px_#ff3d7f]"></span>
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-pink-500/40">
+                    <span id="hud-pct-magenta" class="text-pink-400 text-xs sm:text-sm">0.0%</span>
+                    <span class="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_6px_#ff3d7f]"></span>
                 </div>
             </div>
 
-            <!-- 塗り率バー -->
-            <div class="w-full h-2.5 sm:h-3.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700 flex p-0.5 shadow-inner">
+            <!-- 塗り率バー（極細） -->
+            <div class="w-full h-1.5 sm:h-2 bg-slate-950/75 rounded-full overflow-hidden border border-slate-700/70 flex p-[1px]">
                 <div id="bar-cyan" class="h-full bg-gradient-to-r from-cyan-500 to-teal-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
                 <div class="flex-1"></div>
                 <div id="bar-magenta" class="h-full bg-gradient-to-l from-rose-600 to-pink-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
 
-        <!-- 左上：ポーズ設定＆ソロ練習コントロールパネル -->
-        <div class="fixed top-2 left-2 sm:top-3 sm:left-3 pointer-events-auto flex flex-col gap-1.5 max-w-[235px]">
-            <div class="flex flex-wrap items-center gap-1">
-                <button id="btn-hud-settings" class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] sm:text-xs font-black text-cyan-300 shadow">
-                    ⚙️ 設定
-                </button>
-                <button id="btn-hud-gyro-reset" class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-300 shadow">
-                    🎯 視点リセット
-                </button>
-                <button id="btn-back-menu" class="px-2 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 shadow">
-                    退出
-                </button>
-            </div>
-            <div id="pointer-hint" class="px-2.5 py-0.5 rounded-lg bg-slate-900/80 border border-amber-400/40 text-[10px] text-amber-300 font-bold">
-                画面クリックでマウス視点ロック
-            </div>
-
-            <!-- ソロ練習専用ショートカットバー（スマホでもタップで即ブキ切替可能） -->
-            <div id="solo-tools-panel" class="hidden bg-slate-900/85 border border-slate-700/90 rounded-xl p-1.5 text-[10px] space-y-1 shadow-lg">
-                <div class="font-black text-emerald-300 flex items-center justify-between px-0.5">
-                    <span>🎯 ソロ練習（タップでブキ切替）</span>
-                </div>
-                <div class="grid grid-cols-4 gap-1" id="solo-weapon-Readout">
-                    <button data-wep="shooter" class="solo-wep-btn py-1 rounded bg-slate-800 hover:bg-slate-700 font-black text-[10px] border border-slate-600">1:ｼｭｰﾀｰ</button>
-                    <button data-wep="roller" class="solo-wep-btn py-1 rounded bg-slate-800 hover:bg-slate-700 font-black text-[10px] border border-slate-600">2:ﾛｰﾗｰ</button>
-                    <button data-wep="charger" class="solo-wep-btn py-1 rounded bg-slate-800 hover:bg-slate-700 font-black text-[10px] border border-slate-600">3:ﾁｬｰｼﾞ</button>
-                    <button data-wep="blaster" class="solo-wep-btn py-1 rounded bg-slate-800 hover:bg-slate-700 font-black text-[10px] border border-slate-600">4:ﾌﾞﾗｽﾀ</button>
-                </div>
-                <div class="flex gap-1">
-                    <button id="btn-solo-reset-ink" class="flex-1 py-1 px-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-[10px] text-slate-200">
-                        🧹 塗りリセット
-                    </button>
-                    <button id="btn-solo-toggle-bot" class="flex-1 py-1 px-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 font-bold text-[10px] text-white">
-                        🤖 BOT: ON
-                    </button>
-                </div>
-            </div>
+        <!-- 左上：半透明2Dミニマップ（リアルタイム塗り状況表示・位置/サイズ/透過度カスタム可能） -->
+        <div id="minimap-wrapper" data-hud-id="minimap"
+             class="custom-hud-item z-20 pointer-events-none rounded-2xl overflow-hidden bg-slate-950/55 border border-white/25 shadow-lg p-1 backdrop-blur-[2px]">
+            <canvas id="minimap-canvas" width="128" height="128" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] rounded-xl"></canvas>
         </div>
 
-        <!-- 右上：モバイル向けジャイロ＆フルスクリーン補助ボタン -->
-        <div id="mobile-top-right-bar" class="hidden fixed top-2 right-2 pointer-events-auto flex items-center gap-1.5">
-            <button id="btn-hud-gyro-toggle" class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-cyan-400/60 text-[11px] font-black text-cyan-300 shadow">
-                📱 ジャイロ: ON
-            </button>
-            <button id="btn-hud-fullscreen" class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700 text-[11px] font-black text-slate-200 shadow">
-                ⛶ 全画面
+        <!-- 右上角：⚙️ 設定アイコンボタンのみ常時表示（押すと設定・ソロ練習メニュー・レイアウト編集を展開） -->
+        <div class="fixed top-2 right-2 z-30 pointer-events-auto flex items-center gap-1.5">
+            <div id="pointer-hint" class="hidden px-2 py-1 rounded-lg bg-slate-950/70 border border-slate-700/70 text-[10px] text-amber-300/90 font-bold">
+                画面クリックで視点ロック
+            </div>
+            <button id="btn-hud-settings" aria-label="設定メニューを開く"
+                    class="w-10 h-10 rounded-full bg-slate-950/65 hover:bg-slate-800/90 border border-white/25 text-white/90 shadow-lg flex items-center justify-center backdrop-blur-sm active:scale-90 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
             </button>
         </div>
 
         <!-- 画面中央：クロスヘア ＋ チャージャー円形ゲージ ＋ ヒットマーカー「×」 -->
-        <div class="fixed inset-0 flex items-center justify-center">
+        <div class="fixed inset-0 flex items-center justify-center pointer-events-none">
             <div class="relative flex items-center justify-center w-16 h-16">
                 <!-- チャージャー用SVGリングゲージ -->
                 <svg id="charge-ring-svg" class="hidden absolute inset-0 w-16 h-16 -rotate-90" viewBox="0 0 64 64">
@@ -363,59 +370,78 @@
             </div>
         </div>
 
-        <!-- インク不足警告 / 状態ピル（画面中央やや下） -->
-        <div class="fixed bottom-20 sm:bottom-28 inset-x-0 flex flex-col items-center gap-1">
-            <div id="ink-low-alert" class="px-3.5 py-0.5 sm:py-1 rounded-full bg-rose-600/95 border-2 border-amber-300 text-[11px] sm:text-xs font-black tracking-wider text-white shadow-lg opacity-0 transition-opacity">
-                ⚠️ INK LOW!（ボムには65%必要 / 潜伏で回復）
+        <!-- インク不足警告 / 状態ピル（極小・邪魔にならない下部スリムバー直上） -->
+        <div class="fixed bottom-12 sm:bottom-14 inset-x-0 flex flex-col items-center gap-0.5 pointer-events-none">
+            <div id="ink-low-alert" class="px-2.5 py-0.5 rounded-full bg-rose-600/85 border border-amber-300/80 text-[10px] font-black tracking-wider text-white shadow opacity-0 transition-opacity">
+                ⚠️ INK LOW!
             </div>
-            <div id="status-pill" class="px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/85 border border-slate-700 text-[11px] sm:text-xs font-black tracking-wide text-slate-200 opacity-0 transition-opacity">
-                🦑 インク潜伏中
+            <div id="status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-950/60 text-[10px] font-bold tracking-wide text-slate-200/90 opacity-0 transition-opacity">
+                🦑 潜伏中
             </div>
         </div>
 
-        <!-- ==================== スマホ横画面用 マルチタッチ仮想コントローラー ==================== -->
+        <!-- ==================== スマホ横画面用 マルチタッチ仮想コントローラー（アイコン型＆自由配置対応） ==================== -->
         <div id="mobile-controls" class="hidden fixed inset-0 z-30 pointer-events-none">
-            <!-- 右半分スワイプ視点操作エリア（ボタン以外の右側空き領域ドラッグでRスティック風に大きく旋回可能） -->
-            <div id="touch-look-zone" class="pointer-events-auto fixed top-14 right-0 bottom-0 w-1/2"></div>
+            <!-- 右半分スワイプ視点操作エリア -->
+            <div id="touch-look-zone" class="pointer-events-auto fixed top-12 right-0 bottom-0 w-1/2"></div>
 
-            <!-- 左下：仮想アナログスティック -->
-            <div id="touch-joystick-zone" class="pointer-events-auto fixed bottom-4 left-4 sm:bottom-6 sm:left-7 w-36 h-36 flex items-center justify-center">
-                <div id="joystick-base" class="w-28 h-28 rounded-full bg-slate-900/55 border-2 border-cyan-300/45 shadow-lg flex items-center justify-center backdrop-blur-[1px]">
-                    <div id="joystick-knob" class="w-12 h-12 rounded-full bg-cyan-400/85 border-2 border-white shadow-[0_0_12px_rgba(0,229,255,0.6)]"></div>
+            <!-- 左アナログスティック（自由配置・サイズ・透過度対応） -->
+            <div id="touch-joystick-zone" data-hud-id="stick"
+                 class="custom-hud-item pointer-events-auto w-32 h-32 flex items-center justify-center">
+                <div id="joystick-base" class="w-28 h-28 rounded-full bg-slate-950/40 border-2 border-cyan-300/45 shadow-lg flex items-center justify-center backdrop-blur-[2px]">
+                    <div id="joystick-knob" class="w-11 h-11 rounded-full bg-cyan-400/80 border-2 border-white/90 shadow-[0_0_12px_rgba(0,229,255,0.55)]"></div>
                 </div>
             </div>
 
-            <!-- 右下：親指アクションボタン群（射撃・潜伏・ジャンプ・ボム＋潜伏モード小切替） -->
-            <div class="fixed bottom-3 right-3 sm:bottom-5 sm:right-6 w-56 h-48 pointer-events-none">
-                <!-- 潜伏ホールド/トグル切替ミニボタン -->
-                <button id="btn-touch-submerge-mode" class="touch-action-btn pointer-events-auto absolute -top-2 right-1 px-2 py-0.5 rounded-full bg-slate-900/85 border border-slate-600 text-[10px] font-black text-pink-300 shadow">
-                    🦑 潜伏: 長押し
-                </button>
+            <!-- 🔫 メイン射撃ボタン（SVGアイコンのみ・自由配置対応） -->
+            <button id="btn-touch-fire" data-hud-id="fire" aria-label="射撃"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[74px] h-[74px] bg-cyan-400/85 border-[3px] border-white/90 text-slate-950 shadow-[0_0_18px_rgba(0,229,255,0.5)]">
+                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="7"></circle>
+                    <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+                    <line x1="12" y1="2" x2="12" y2="5.5"></line>
+                    <line x1="12" y1="18.5" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="5.5" y2="12"></line>
+                    <line x1="18.5" y1="12" x2="22" y2="12"></line>
+                </svg>
+            </button>
 
-                <!-- 💣 ボムボタン（上段左：長押しで軌道ガイド表示 → 離して投擲） -->
-                <button id="btn-touch-bomb" class="touch-action-btn pointer-events-auto absolute top-3 left-11 w-14 h-14 rounded-full bg-amber-400/90 border-2 border-white text-slate-950 font-black text-[11px] shadow-xl flex flex-col items-center justify-center leading-tight">
-                    <span class="text-base">💣</span>
-                    <span>ボム</span>
-                </button>
+            <!-- ⬆️ ジャンプボタン（SVGアイコンのみ・自由配置対応） -->
+            <button id="btn-touch-jump" data-hud-id="jump" aria-label="ジャンプ"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[56px] h-[56px] bg-emerald-400/85 border-2 border-white/90 text-slate-950 shadow-[0_0_14px_rgba(52,211,153,0.45)]">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 14 12 8 18 14"></polyline>
+                    <polyline points="7 19 12 14 17 19" opacity="0.65"></polyline>
+                </svg>
+            </button>
 
-                <!-- 🦑 潜伏ボタン（中段左：左親指や右親指でホールド／トグルしやすい位置） -->
-                <button id="btn-touch-squid" class="touch-action-btn pointer-events-auto absolute bottom-14 left-0 w-16 h-16 rounded-full bg-pink-500/85 border-2 border-white text-white font-black text-xs shadow-xl flex flex-col items-center justify-center leading-tight">
-                    <span class="text-lg">🦑</span>
-                    <span>潜伏</span>
-                </button>
+            <!-- 🦑 潜伏ボタン（SVGイカアイコンのみ・自由配置対応） -->
+            <button id="btn-touch-squid" data-hud-id="squid" aria-label="イカ潜伏"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[60px] h-[60px] bg-pink-500/85 border-2 border-white/90 text-white shadow-[0_0_14px_rgba(236,72,153,0.5)]">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5C8.5 2.5 5.5 6.8 5.5 11.2c0 2.3 1.4 3.5 3 3.9l-.6 4.2c-.1.7.5 1.2 1.1.9l1.4-.7.6 1.6c.3.7 1.3.7 1.6 0l.6-1.6 1.4.7c.6.3 1.2-.2 1.1-.9l-.6-4.2c1.6-.4 3-1.6 3-3.9C18.5 6.8 15.5 2.5 12 2.5zm-2 8.7a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/>
+                </svg>
+            </button>
 
-                <!-- 🔥 メイン射撃ボタン（中央右の大ボタン：連射・ローラー走行・チャージャー溜め＆離して発射対応） -->
-                <button id="btn-touch-fire" class="touch-action-btn pointer-events-auto absolute bottom-11 right-1 w-20 h-20 rounded-full bg-cyan-400/90 border-4 border-white text-slate-950 font-black text-sm shadow-[0_0_18px_rgba(0,229,255,0.65)] flex flex-col items-center justify-center leading-tight">
-                    <span class="text-xl">🔫</span>
-                    <span>射撃</span>
-                </button>
+            <!-- 💣 ボムボタン（三角錐ボムSVGアイコンのみ・自由配置対応） -->
+            <button id="btn-touch-bomb" data-hud-id="bomb" aria-label="スプラッシュボム"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[56px] h-[56px] bg-amber-400/85 border-2 border-white/90 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,0.5)]">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 4 4 19 20 19" fill="currentColor" fill-opacity="0.25"></polygon>
+                    <line x1="12" y1="4" x2="12" y2="19"></line>
+                    <circle cx="12" cy="14" r="1.8" fill="currentColor"></circle>
+                </svg>
+            </button>
 
-                <!-- ⬆️ ジャンプボタン（下段中央：押した瞬間の1回のみエッジジャンプ） -->
-                <button id="btn-touch-jump" class="touch-action-btn pointer-events-auto absolute bottom-0 left-16 w-14 h-14 rounded-full bg-emerald-400/90 border-2 border-white text-slate-950 font-black text-[11px] shadow-xl flex flex-col items-center justify-center leading-tight">
-                    <span class="text-sm">⬆️</span>
-                    <span>ジャンプ</span>
-                </button>
-            </div>
+            <!-- 🎯 視点リセットボタン（SVGターゲットアイコンのみ・自由配置／非表示対応） -->
+            <button id="btn-hud-gyro-reset" data-hud-id="gyroReset" aria-label="視点リセット"
+                    class="custom-hud-item touch-action-btn icon-action-btn pointer-events-auto w-[42px] h-[42px] bg-slate-950/65 border border-amber-300/75 text-amber-300 shadow-lg">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+                </svg>
+            </button>
         </div>
 
         <!-- リスポーン待機バナー -->
@@ -426,65 +452,139 @@
             </div>
         </div>
 
-        <!-- 下部：装備ブキ・ボム残量65%目盛り付きインクタンク・HPバー（モバイル横画面でも邪魔にならないコンパクト幅） -->
-        <div class="fixed bottom-2 sm:bottom-3 inset-x-0 px-4 flex justify-center">
-            <div class="w-full max-w-xs sm:max-w-md bg-slate-900/90 border border-slate-700/90 rounded-2xl p-2 sm:p-3 shadow-2xl backdrop-blur-sm flex items-center gap-2.5 sm:gap-3.5">
-                <!-- チーム＆現在ブキバッジ -->
-                <div id="my-team-badge" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl font-black text-xs text-slate-950 bg-cyan-400 shrink-0 text-center min-w-[72px] sm:min-w-[84px]">
-                    <div class="text-[9px] sm:text-[10px] opacity-80">YOU</div>
-                    <div id="hud-weapon-name" class="text-[11px] sm:text-xs font-black">シューター</div>
+        <!-- 下部中央：超スリム半透明ステータスバー（操作ボタンと被らないコンパクト設計） -->
+        <div class="fixed bottom-1.5 sm:bottom-2 inset-x-0 flex justify-center pointer-events-none">
+            <div class="w-[215px] sm:w-[270px] bg-slate-950/60 border border-white/15 rounded-2xl px-2.5 py-1.5 shadow-lg backdrop-blur-[2px] flex items-center gap-2">
+                <!-- 極小チーム＆ブキピル -->
+                <div id="my-team-badge" class="px-1.5 py-1 rounded-lg font-black text-[9px] sm:text-[10px] text-slate-950 bg-cyan-400 shrink-0 text-center leading-tight">
+                    <div id="hud-weapon-name">シューター</div>
                 </div>
 
-                <div class="flex-1 space-y-1.5">
-                    <!-- インクタンクゲージ（65%スプラッシュボム消費目盛りライン付き） -->
-                    <div>
-                        <div class="flex justify-between items-center text-[10px] sm:text-xs font-black mb-0.5">
-                            <div class="flex items-center gap-1.5">
-                                <span>INK</span>
-                                <span id="hud-bomb-ready" class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] font-black">
-                                    💣 ボムOK
-                                </span>
-                            </div>
-                            <span id="hud-ink-text">100%</span>
-                        </div>
-                        <div class="relative w-full h-3 sm:h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-700 p-0.5">
-                            <div id="hud-ink-bar" class="h-full rounded-full bg-cyan-400 transition-all duration-75" style="width: 100%"></div>
-                            <!-- 65% ボム必要ラインマーカー -->
-                            <div class="absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_5px_#fde047]" style="left: 65%;" title="スプラッシュボム消費ライン (65%)"></div>
-                        </div>
+                <div class="flex-1 space-y-1">
+                    <!-- インクバー（65%ボム目盛り付き） -->
+                    <div class="relative w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-white/15">
+                        <div id="hud-ink-bar" class="h-full rounded-full bg-cyan-400 transition-all duration-75" style="width: 100%"></div>
+                        <div class="absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_4px_#fde047]" style="left: 65%;"></div>
                     </div>
-
-                    <!-- HPバー＆K/Dスコア -->
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1">
-                            <div class="flex justify-between text-[9px] sm:text-[10px] font-bold text-slate-300 mb-0.5">
-                                <span>HP</span>
-                                <span id="hud-hp-text">100 / 100</span>
-                            </div>
-                            <div class="w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                                <div id="hud-hp-bar" class="h-full bg-emerald-400 transition-all duration-100" style="width: 100%"></div>
-                            </div>
+                    <!-- HPバー＆極小メタ情報 -->
+                    <div class="flex items-center gap-1.5">
+                        <div class="flex-1 h-1.5 bg-slate-900/90 rounded-full overflow-hidden">
+                            <div id="hud-hp-bar" class="h-full bg-emerald-400 transition-all duration-100" style="width: 100%"></div>
                         </div>
-                        <div class="text-[10px] sm:text-[11px] font-black text-slate-300 bg-slate-950/90 border border-slate-800 px-2 py-0.5 rounded-lg shrink-0">
-                            <span class="text-cyan-300" id="hud-kills">0</span>K/<span class="text-pink-400" id="hud-deaths">0</span>D
-                        </div>
+                        <span id="hud-bomb-ready" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="ボム使用可能"></span>
+                        <span class="text-[9px] font-black text-slate-300/90 shrink-0">
+                            <span id="hud-kills" class="text-cyan-300">0</span>/<span id="hud-deaths" class="text-pink-400">0</span>
+                        </span>
                     </div>
                 </div>
+                <!-- 非表示互換テキスト（JS参照用） -->
+                <span id="hud-ink-text" class="hidden">100%</span>
+                <span id="hud-hp-text" class="hidden">100 / 100</span>
             </div>
         </div>
     </div>
 
-    <!-- ==================== ESCポーズ＆視点感度・ジャイロ・操作設定モーダル ==================== -->
+    <!-- ==================== カスタムボタン配置・サイズ・透過度エディタ ==================== -->
+    <div id="layout-editor-overlay" class="hidden fixed inset-0 z-40 pointer-events-none">
+        <div id="layout-editor-grid" class="fixed inset-0 bg-slate-950/35 pointer-events-none"></div>
+
+        <!-- 上部中央フローティング編集パネル -->
+        <div class="pointer-events-auto fixed top-2 left-1/2 -translate-x-1/2 w-[94vw] max-w-md bg-slate-900/95 border-2 border-cyan-400/70 rounded-2xl p-3 shadow-2xl backdrop-blur-md">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="text-xs font-black text-cyan-300 flex items-center gap-1.5">
+                    <span>🎛️ レイアウト編集</span>
+                    <span id="layout-selected-name" class="px-2 py-0.5 rounded bg-cyan-400/20 text-white border border-cyan-400/40 text-[11px]">射撃ボタン</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-layout-reset" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200">
+                        初期配置
+                    </button>
+                    <button id="btn-layout-done" class="px-3 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-[11px] font-black">
+                        ✅ 完了
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-[11px]">
+                <div>
+                    <div class="flex justify-between font-bold text-slate-300 mb-0.5">
+                        <span>サイズ</span>
+                        <span id="label-layout-scale" class="text-cyan-300">100%</span>
+                    </div>
+                    <input id="slider-layout-scale" type="range" min="0.50" max="1.80" step="0.05" value="1.00"
+                           class="w-full accent-cyan-400 cursor-pointer" />
+                </div>
+                <div>
+                    <div class="flex justify-between font-bold text-slate-300 mb-0.5">
+                        <span>透過度</span>
+                        <span id="label-layout-opacity" class="text-amber-300">85%</span>
+                    </div>
+                    <input id="slider-layout-opacity" type="range" min="0.15" max="1.00" step="0.05" value="0.85"
+                           class="w-full accent-amber-400 cursor-pointer" />
+                </div>
+            </div>
+
+            <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-300">
+                <span>各ボタン・マップをドラッグで自由に移動できます</span>
+                <label class="flex items-center gap-1 font-black text-white cursor-pointer shrink-0">
+                    <input id="toggle-layout-visible" type="checkbox" checked class="w-3.5 h-3.5 accent-cyan-400" />
+                    <span>表示</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ESCポーズ＆設定・ソロ練習・クイックメニューモーダル ==================== -->
     <div id="settings-modal" class="scrollable-panel hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-        <div class="w-full max-w-lg bg-slate-900 border-2 border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl animate-pop my-auto">
-            <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5">
+        <div class="w-full max-w-lg bg-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-6 shadow-2xl animate-pop my-auto">
+            <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
                 <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                    <span>⚙️ 視点・ジャイロ・タッチ・音量設定</span>
+                    <span>⚙️ メニュー・設定</span>
                 </h3>
                 <span class="text-[11px] text-slate-400 font-bold">自動保存</span>
             </div>
 
-            <div class="space-y-3 text-sm max-h-[68vh] overflow-y-auto pr-1 scrollable-panel">
+            <div class="space-y-3 text-sm max-h-[66vh] overflow-y-auto pr-1 scrollable-panel">
+                <!-- 🎯 ソロ練習メニュー（常時非表示 → 設定を押したらここに展開） -->
+                <div id="solo-tools-panel" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-3 space-y-2">
+                    <div class="font-black text-emerald-300 text-xs flex items-center justify-between">
+                        <span>🎯 ソロ練習コントロール</span>
+                        <span class="text-[10px] text-slate-400">ブキ切替・リセット</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5" id="solo-weapon-Readout">
+                        <button data-wep="shooter" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">シューター</button>
+                        <button data-wep="roller" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">ローラー</button>
+                        <button data-wep="charger" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">チャージ</button>
+                        <button data-wep="blaster" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">ブラスター</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-solo-reset-ink" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-slate-200">
+                            🧹 塗りリセット
+                        </button>
+                        <button id="btn-solo-toggle-bot" class="py-1.5 px-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 font-bold text-xs text-white">
+                            🤖 BOT: ON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 🎛️ 操作ボタンレイアウト編集＆クイックアクション -->
+                <div class="bg-slate-950/80 border border-cyan-400/40 rounded-2xl p-3 space-y-2">
+                    <button id="btn-open-layout-editor" class="splat-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5">
+                        <span>🎛️ ボタン配置・サイズ・透過度をカスタム編集</span>
+                    </button>
+                    <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                        <button id="btn-modal-gyro-reset" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 font-black">
+                            🎯 視点リセット
+                        </button>
+                        <button id="btn-hud-fullscreen" class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black">
+                            ⛶ 全画面
+                        </button>
+                        <button id="btn-back-menu" class="py-1.5 px-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/50 text-rose-300 font-black">
+                            🚪 退出
+                        </button>
+                    </div>
+                </div>
+
                 <!-- 📱 スマホジャイロ視点設定ブロック -->
                 <div class="bg-slate-950/80 border border-amber-400/40 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -502,7 +602,7 @@
                         </div>
                     </div>
 
-                    <!-- ジャイロ方式選択（スプラ風角速度 vs 傾きハンドル旋回） -->
+                    <!-- ジャイロ方式選択 -->
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <label class="flex items-start gap-1.5 bg-slate-900 border border-slate-700 rounded-xl p-2 cursor-pointer">
                             <input type="radio" name="gyro-mode" value="splat" checked class="mt-0.5 accent-amber-400" />
@@ -722,6 +822,34 @@
         };
 
         // ==================== ユーザー設定（localStorage保存） ====================
+        const HUD_ITEM_LABELS = {
+            fire: '射撃ボタン',
+            jump: 'ジャンプボタン',
+            squid: '潜伏ボタン',
+            bomb: 'ボムボタン',
+            stick: '左スティック',
+            gyroReset: '視点リセット',
+            minimap: '2Dミニマップ'
+        };
+
+        const DEFAULT_HUD_LAYOUT = {
+            minimap:   { x: 10, y: 20, scale: 1.00, opacity: 0.80, visible: true },
+            stick:     { x: 13, y: 74, scale: 1.00, opacity: 0.80, visible: true },
+            fire:      { x: 89, y: 63, scale: 1.00, opacity: 0.85, visible: true },
+            jump:      { x: 81, y: 84, scale: 1.00, opacity: 0.85, visible: true },
+            squid:     { x: 75, y: 66, scale: 1.00, opacity: 0.85, visible: true },
+            bomb:      { x: 83, y: 42, scale: 1.00, opacity: 0.85, visible: true },
+            gyroReset: { x: 92, y: 22, scale: 0.95, opacity: 0.70, visible: true }
+        };
+
+        function cloneDefaultHudLayout() {
+            const copy = {};
+            Object.keys(DEFAULT_HUD_LAYOUT).forEach(k => {
+                copy[k] = { ...DEFAULT_HUD_LAYOUT[k] };
+            });
+            return copy;
+        }
+
         const userSettings = {
             sensitivity: 1.0,
             invertY: false,
@@ -731,7 +859,17 @@
             gyroMode: 'splat',          // 'splat' (角速度ダイレクト) | 'tilt' (基準角からの傾き旋回)
             gyroSensitivity: 1.20,      // ジャイロ感度倍率
             touchUIMode: 'auto',        // 'auto' | 'on' | 'off'
-            touchSubmergeMode: 'hold'   // 'hold' | 'toggle'
+            touchSubmergeMode: 'hold',  // 'hold' | 'toggle'
+            hudLayout: cloneDefaultHudLayout()
+        };
+
+        const layoutEditorState = {
+            active: false,
+            selectedId: 'fire',
+            draggingId: null,
+            dragPointerId: null,
+            offsetX: 0,
+            offsetY: 0
         };
 
         function loadUserSettings() {
@@ -748,6 +886,20 @@
                     if (typeof parsed.gyroSensitivity === 'number') userSettings.gyroSensitivity = Math.max(0.2, Math.min(3.0, parsed.gyroSensitivity));
                     if (['auto', 'on', 'off'].includes(parsed.touchUIMode)) userSettings.touchUIMode = parsed.touchUIMode;
                     if (['hold', 'toggle'].includes(parsed.touchSubmergeMode)) userSettings.touchSubmergeMode = parsed.touchSubmergeMode;
+                    if (parsed.hudLayout && typeof parsed.hudLayout === 'object') {
+                        Object.keys(DEFAULT_HUD_LAYOUT).forEach(k => {
+                            const item = parsed.hudLayout[k];
+                            if (item && typeof item === 'object') {
+                                userSettings.hudLayout[k] = {
+                                    x: typeof item.x === 'number' ? Math.max(4, Math.min(96, item.x)) : DEFAULT_HUD_LAYOUT[k].x,
+                                    y: typeof item.y === 'number' ? Math.max(6, Math.min(94, item.y)) : DEFAULT_HUD_LAYOUT[k].y,
+                                    scale: typeof item.scale === 'number' ? Math.max(0.5, Math.min(1.8, item.scale)) : DEFAULT_HUD_LAYOUT[k].scale,
+                                    opacity: typeof item.opacity === 'number' ? Math.max(0.15, Math.min(1.0, item.opacity)) : DEFAULT_HUD_LAYOUT[k].opacity,
+                                    visible: typeof item.visible === 'boolean' ? item.visible : DEFAULT_HUD_LAYOUT[k].visible
+                                };
+                            }
+                        });
+                    }
                 }
             } catch (e) {}
         }
@@ -3469,7 +3621,7 @@
 
             const myCfg = TEAM_CONFIG[gameState.myTeam];
             const badge = document.getElementById('my-team-badge');
-            badge.className = `px-3 py-2 rounded-xl font-black text-xs shrink-0 text-center min-w-[84px] ${myCfg.badgeClass}`;
+            badge.className = `px-1.5 py-1 rounded-lg font-black text-[9px] sm:text-[10px] shrink-0 text-center leading-tight ${myCfg.badgeClass}`;
             document.getElementById('hud-weapon-name').textContent = WEAPONS[gameState.selectedWeapon].shortName;
             document.getElementById('hud-ink-bar').style.backgroundColor = myCfg.barColor;
 
@@ -3566,12 +3718,16 @@
             document.getElementById('hud-ink-bar').style.width = Math.max(0, Math.min(100, localPlayer.ink)) + '%';
 
             const bombBadge = document.getElementById('hud-bomb-ready');
-            if (localPlayer.ink >= BOMB_INK_COST) {
-                bombBadge.textContent = '💣 ボムOK';
-                bombBadge.className = 'px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] font-black';
-            } else {
-                bombBadge.textContent = '💣 65%必要';
-                bombBadge.className = 'px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 text-[9px] sm:text-[10px] font-bold';
+            if (bombBadge) {
+                if (localPlayer.ink >= BOMB_INK_COST) {
+                    bombBadge.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24] shrink-0';
+                } else {
+                    bombBadge.className = 'w-2 h-2 rounded-full bg-slate-700 shrink-0';
+                }
+            }
+            const bombBtn = document.getElementById('btn-touch-bomb');
+            if (bombBtn && !layoutEditorState.active) {
+                bombBtn.style.filter = localPlayer.ink >= BOMB_INK_COST ? '' : 'grayscale(0.75) brightness(0.65)';
             }
 
             const hpInt = Math.ceil(localPlayer.hp);
@@ -3635,6 +3791,11 @@
                 try { document.exitPointerLock(); } catch (e) {}
             }
 
+            if (layoutEditorState.active) {
+                layoutEditorState.active = false;
+                document.body.classList.remove('layout-editing');
+                document.getElementById('layout-editor-overlay').classList.add('hidden');
+            }
             gameState.mode = 'menu';
             gameState.isPaused = false;
             localPlayer.laserLine.visible = false;
@@ -4112,38 +4273,270 @@
             document.querySelectorAll('.touch-action-btn').forEach(b => b.classList.remove('pressed'));
         }
 
+        // ==================== 半透明2Dミニマップ描画（リアルタイム塗り状況） ====================
+        let minimapAccum = 0;
+
+        function updateMinimap() {
+            const cfgMap = userSettings.hudLayout.minimap;
+            if (!cfgMap || !cfgMap.visible) return;
+            const canvas = document.getElementById('minimap-canvas');
+            if (!canvas || !scene || !scene.userData.mainFloor) return;
+
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const half = ARENA_SIZE / 2;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. メイン床の塗りキャンバスをそのまま転写
+            ctx.drawImage(scene.userData.mainFloor.canvas, 0, 0, w, h);
+
+            // 2. 高台ブロック上面の塗り状態＆輪郭を上描き
+            for (const box of stageColliders) {
+                const bx = ((box.minX + half) / ARENA_SIZE) * w;
+                const bz = ((box.minZ + half) / ARENA_SIZE) * h;
+                const bw = ((box.maxX - box.minX) / ARENA_SIZE) * w;
+                const bd = ((box.maxZ - box.minZ) / ARENA_SIZE) * h;
+                if (box.topSurface && box.topSurface.canvas) {
+                    ctx.drawImage(box.topSurface.canvas, bx, bz, bw, bd);
+                }
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx, bz, bw, bd);
+            }
+
+            const toMapX = (wx) => ((wx + half) / ARENA_SIZE) * w;
+            const toMapY = (wz) => ((wz + half) / ARENA_SIZE) * h;
+
+            // 3. 相手プレイヤー / ソロBOTの位置表示
+            const enHex = TEAM_CONFIG[gameState.enemyTeam].hex;
+            if (gameState.isSolo && gameState.soloBotsEnabled) {
+                for (const bot of dummyBots) {
+                    if (bot.isDead) continue;
+                    const ex = toMapX(bot.pos.x);
+                    const ey = toMapY(bot.pos.z);
+                    ctx.fillStyle = enHex;
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            } else if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
+                // 相手が自陣インク潜伏ステルス中でなければ表示
+                if (!(remotePlayer.isSubmerged && remotePlayer.onMyInkForThem)) {
+                    const ex = toMapX(remotePlayer.pos.x);
+                    const ey = toMapY(remotePlayer.pos.z);
+                    ctx.fillStyle = enHex;
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+            }
+
+            // 4. 自機の位置＆向いている方向（視界コーン＋ドット）
+            if (!localPlayer.isDead) {
+                const px = toMapX(localPlayer.pos.x);
+                const py = toMapY(localPlayer.pos.z);
+                const fx = -Math.sin(localPlayer.yaw);
+                const fz = -Math.cos(localPlayer.yaw);
+                const ang = Math.atan2(fz, fx);
+
+                // 視界コーン
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.arc(px, py, 16, ang - 0.48, ang + 0.48);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                // 自機マーカー
+                ctx.fillStyle = TEAM_CONFIG[gameState.myTeam].hex;
+                ctx.beginPath();
+                ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+            }
+        }
+
+        // ==================== カスタムHUDレイアウト適用＆エディタ ====================
+        function applyHudLayout() {
+            const items = document.querySelectorAll('.custom-hud-item[data-hud-id]');
+            items.forEach(el => {
+                const id = el.dataset.hudId;
+                const cfg = userSettings.hudLayout[id] || DEFAULT_HUD_LAYOUT[id];
+                if (!cfg) return;
+                el.style.left = cfg.x.toFixed(1) + '%';
+                el.style.top = cfg.y.toFixed(1) + '%';
+                el.style.setProperty('--hud-scale', cfg.scale.toFixed(2));
+                el.style.setProperty('--hud-opacity', cfg.opacity.toFixed(2));
+
+                if (layoutEditorState.active) {
+                    el.classList.remove('hidden');
+                    el.classList.toggle('hud-hidden-edit', !cfg.visible);
+                    el.classList.toggle('hud-selected', layoutEditorState.selectedId === id);
+                } else {
+                    el.classList.remove('hud-hidden-edit', 'hud-selected');
+                    el.classList.toggle('hidden', !cfg.visible);
+                }
+            });
+        }
+
+        function selectLayoutItem(id) {
+            if (!userSettings.hudLayout[id]) return;
+            layoutEditorState.selectedId = id;
+            const cfg = userSettings.hudLayout[id];
+            document.getElementById('layout-selected-name').textContent = HUD_ITEM_LABELS[id] || id;
+            document.getElementById('slider-layout-scale').value = cfg.scale.toFixed(2);
+            document.getElementById('label-layout-scale').textContent = Math.round(cfg.scale * 100) + '%';
+            document.getElementById('slider-layout-opacity').value = cfg.opacity.toFixed(2);
+            document.getElementById('label-layout-opacity').textContent = Math.round(cfg.opacity * 100) + '%';
+            document.getElementById('toggle-layout-visible').checked = cfg.visible;
+            applyHudLayout();
+        }
+
+        function openLayoutEditor() {
+            if (gameState.mode !== 'playing') {
+                showToast('💡 試合中またはソロ練習中にレイアウト編集できます', 'info');
+                return;
+            }
+            document.getElementById('settings-modal').classList.add('hidden');
+            layoutEditorState.active = true;
+            gameState.isPaused = true;
+            resetTouchControllerStates();
+            document.body.classList.add('layout-editing');
+            document.getElementById('layout-editor-overlay').classList.remove('hidden');
+            // 編集時はタッチボタン群を一時表示して配置確認できるようにする
+            document.getElementById('mobile-controls').classList.remove('hidden');
+            selectLayoutItem(layoutEditorState.selectedId || 'fire');
+            updateMinimap();
+        }
+
+        function closeLayoutEditor() {
+            layoutEditorState.active = false;
+            layoutEditorState.draggingId = null;
+            layoutEditorState.dragPointerId = null;
+            document.body.classList.remove('layout-editing');
+            document.getElementById('layout-editor-overlay').classList.add('hidden');
+            saveUserSettings();
+            applyHudLayout();
+            refreshMobileControlsVisibility();
+            gameState.isPaused = false;
+            showToast('✅ ボタン配置・サイズ・透過度を保存しました', 'success');
+        }
+
+        function setupLayoutEditorListeners() {
+            const getClientPos = (e) => {
+                if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                return { x: e.clientX, y: e.clientY };
+            };
+
+            const items = document.querySelectorAll('.custom-hud-item[data-hud-id]');
+            items.forEach(el => {
+                const startDrag = (e) => {
+                    if (!layoutEditorState.active) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = el.dataset.hudId;
+                    selectLayoutItem(id);
+                    const pt = getClientPos(e);
+                    const rect = el.getBoundingClientRect();
+                    layoutEditorState.draggingId = id;
+                    layoutEditorState.offsetX = pt.x - (rect.left + rect.width / 2);
+                    layoutEditorState.offsetY = pt.y - (rect.top + rect.height / 2);
+                };
+                el.addEventListener('mousedown', startDrag);
+                el.addEventListener('touchstart', startDrag, { passive: false });
+            });
+
+            const moveDrag = (e) => {
+                if (!layoutEditorState.active || !layoutEditorState.draggingId) return;
+                e.preventDefault();
+                const pt = getClientPos(e);
+                const vw = Math.max(1, window.innerWidth);
+                const vh = Math.max(1, window.innerHeight);
+                const nx = ((pt.x - layoutEditorState.offsetX) / vw) * 100;
+                const ny = ((pt.y - layoutEditorState.offsetY) / vh) * 100;
+                const cfg = userSettings.hudLayout[layoutEditorState.draggingId];
+                cfg.x = Math.max(4, Math.min(96, nx));
+                cfg.y = Math.max(6, Math.min(94, ny));
+                applyHudLayout();
+            };
+
+            const endDrag = () => {
+                if (layoutEditorState.draggingId) {
+                    layoutEditorState.draggingId = null;
+                    saveUserSettings();
+                }
+            };
+
+            window.addEventListener('mousemove', moveDrag);
+            window.addEventListener('touchmove', moveDrag, { passive: false });
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('touchend', endDrag);
+            window.addEventListener('touchcancel', endDrag);
+
+            document.getElementById('slider-layout-scale').addEventListener('input', (e) => {
+                const cfg = userSettings.hudLayout[layoutEditorState.selectedId];
+                if (!cfg) return;
+                cfg.scale = parseFloat(e.target.value);
+                document.getElementById('label-layout-scale').textContent = Math.round(cfg.scale * 100) + '%';
+                applyHudLayout();
+            });
+
+            document.getElementById('slider-layout-opacity').addEventListener('input', (e) => {
+                const cfg = userSettings.hudLayout[layoutEditorState.selectedId];
+                if (!cfg) return;
+                cfg.opacity = parseFloat(e.target.value);
+                document.getElementById('label-layout-opacity').textContent = Math.round(cfg.opacity * 100) + '%';
+                applyHudLayout();
+            });
+
+            document.getElementById('toggle-layout-visible').addEventListener('change', (e) => {
+                const cfg = userSettings.hudLayout[layoutEditorState.selectedId];
+                if (!cfg) return;
+                cfg.visible = e.target.checked;
+                applyHudLayout();
+            });
+
+            document.getElementById('btn-layout-reset').addEventListener('click', () => {
+                userSettings.hudLayout = cloneDefaultHudLayout();
+                saveUserSettings();
+                selectLayoutItem(layoutEditorState.selectedId || 'fire');
+                showToast('🔄 ボタン配置を初期状態に戻しました', 'info');
+            });
+
+            document.getElementById('btn-layout-done').addEventListener('click', closeLayoutEditor);
+            document.getElementById('btn-open-layout-editor').addEventListener('click', openLayoutEditor);
+        }
+
         function refreshMobileControlsVisibility() {
             const active = isTouchUIActive();
             const mobCtrl = document.getElementById('mobile-controls');
-            const topRight = document.getElementById('mobile-top-right-bar');
             const hint = document.getElementById('pointer-hint');
 
-            if (active) {
+            if (active || layoutEditorState.active) {
                 mobCtrl.classList.remove('hidden');
-                topRight.classList.remove('hidden');
-                hint.textContent = userSettings.gyroEnabled
-                    ? '📱 ジャイロ視点ON（スマホを傾けて照準＋右画面スワイプ旋回）'
-                    : '📱 右画面スワイプで視点操作（ジャイロOFF）';
+                if (hint) hint.classList.add('hidden');
             } else {
                 mobCtrl.classList.add('hidden');
-                topRight.classList.add('hidden');
-                hint.textContent = mouseState.isPointerLocked
-                    ? '視点ロック中（ESCで感度設定 / [ ]で感度調整）'
-                    : '画面クリックでマウス視点ロック';
+                if (hint) {
+                    hint.classList.remove('hidden');
+                    hint.textContent = mouseState.isPointerLocked
+                        ? '視点ロック中（ESCで設定）'
+                        : 'クリックで視点ロック';
+                }
             }
-
-            const gyroBtn = document.getElementById('btn-hud-gyro-toggle');
-            if (gyroBtn) {
-                gyroBtn.textContent = userSettings.gyroEnabled ? '📱 ジャイロ: ON' : '📱 ジャイロ: OFF';
-                gyroBtn.className = userSettings.gyroEnabled
-                    ? 'px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-cyan-400/60 text-[11px] font-black text-cyan-300 shadow'
-                    : 'px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700 text-[11px] font-bold text-slate-400 shadow';
-            }
-
-            const subModeBtn = document.getElementById('btn-touch-submerge-mode');
-            if (subModeBtn) {
-                subModeBtn.textContent = userSettings.touchSubmergeMode === 'toggle' ? '🦑 潜伏: トグル' : '🦑 潜伏: 長押し';
-            }
+            applyHudLayout();
         }
 
         /**
@@ -4170,6 +4563,7 @@
             };
 
             joyZone.addEventListener('touchstart', (e) => {
+                if (layoutEditorState.active) return;
                 e.preventDefault();
                 SoundFX.ensure();
                 if (touchControls.stickTouchId !== null) return;
@@ -4184,6 +4578,7 @@
             // 右画面の空き領域スワイプで大きく振り向くRスティック風カメラ操作（ジャイロとの併用が快適）
             const lookZone = document.getElementById('touch-look-zone');
             lookZone.addEventListener('touchstart', (e) => {
+                if (layoutEditorState.active) return;
                 e.preventDefault();
                 SoundFX.ensure();
                 if (touchControls.lookTouchId !== null) return;
@@ -4197,6 +4592,7 @@
             const bindHoldButton = (el, onDown, onUp) => {
                 let activeId = null;
                 el.addEventListener('touchstart', (e) => {
+                    if (layoutEditorState.active) return;
                     e.preventDefault();
                     e.stopPropagation();
                     SoundFX.ensure();
@@ -4265,17 +4661,7 @@
                 () => {}
             );
 
-            // 潜伏モードワンタップ切替ミニボタン
-            document.getElementById('btn-touch-submerge-mode').addEventListener('click', (e) => {
-                e.stopPropagation();
-                userSettings.touchSubmergeMode = userSettings.touchSubmergeMode === 'hold' ? 'toggle' : 'hold';
-                touchControls.squidToggled = false;
-                touchControls.squidDown = false;
-                saveUserSettings();
-                syncSettingsUIToState();
-                refreshMobileControlsVisibility();
-                showToast(userSettings.touchSubmergeMode === 'toggle' ? '🦑 潜伏ボタン：タップ切替モード' : '🦑 潜伏ボタン：長押しホールドモード', 'info');
-            });
+
 
             // グローバル touchmove / touchend（左スティックと右スワイプ視点を独立追跡）
             window.addEventListener('touchmove', (e) => {
@@ -4419,18 +4805,12 @@
             document.getElementById('btn-request-gyro-modal').addEventListener('click', () => requestAndEnableGyro(true));
             document.getElementById('btn-fullscreen-title').addEventListener('click', requestLandscapeFullscreen);
             document.getElementById('btn-hud-fullscreen').addEventListener('click', requestLandscapeFullscreen);
-            document.getElementById('btn-hud-gyro-reset').addEventListener('click', () => recalibrateGyroReference(true));
-            document.getElementById('btn-hud-gyro-toggle').addEventListener('click', async () => {
-                if (!userSettings.gyroEnabled) {
-                    await requestAndEnableGyro(true);
-                } else {
-                    userSettings.gyroEnabled = false;
-                    saveUserSettings();
-                    syncSettingsUIToState();
-                    refreshMobileControlsVisibility();
-                    showToast('📱 ジャイロ視点をOFFにしました', 'info');
-                }
+            document.getElementById('btn-hud-gyro-reset').addEventListener('click', () => {
+                if (layoutEditorState.active) return;
+                recalibrateGyroReference(true);
             });
+            document.getElementById('btn-modal-gyro-reset').addEventListener('click', () => recalibrateGyroReference(true));
+            setupLayoutEditorListeners();
 
             // キーボード入力（OSキーリピート e.repeat を無視してジャンプの連続暴発を完全防止）
             window.addEventListener('keydown', (e) => {
@@ -4675,26 +5055,25 @@
                 );
             });
 
-            // ソロ練習専用ツールボタン
+            // ソロ練習専用ツールボタン（設定メニュー内に格納）
             document.querySelectorAll('.solo-wep-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     selectMainWeapon(btn.dataset.wep);
-                    requestGamePointerLock();
+                    showToast(`🔫 ${WEAPONS[btn.dataset.wep].name}に切替`, 'info');
                 });
             });
             document.getElementById('btn-solo-reset-ink').addEventListener('click', () => {
                 paintSurfaces.forEach(s => s.reset());
                 updateScorePercentages();
+                updateMinimap();
                 showToast('🧹 ステージの塗りをリセットしました', 'info');
-                requestGamePointerLock();
             });
             document.getElementById('btn-solo-toggle-bot').addEventListener('click', (e) => {
                 gameState.soloBotsEnabled = !gameState.soloBotsEnabled;
                 e.currentTarget.textContent = gameState.soloBotsEnabled ? '🤖 BOT: ON' : '🤖 BOT: OFF';
                 e.currentTarget.className = gameState.soloBotsEnabled
-                    ? 'flex-1 py-1 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 font-bold text-[10px] text-white'
-                    : 'flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-[10px] text-slate-400';
-                requestGamePointerLock();
+                    ? 'py-1.5 px-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 font-bold text-xs text-white'
+                    : 'py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-slate-400';
             });
 
             document.getElementById('btn-back-menu').addEventListener('click', returnToTitleMenu);
@@ -4769,6 +5148,11 @@
                         scoreCalcAccum = 0;
                         updateScorePercentages();
                     }
+                    minimapAccum += dt;
+                    if (minimapAccum >= 0.066) {
+                        minimapAccum = 0;
+                        updateMinimap();
+                    }
                     updateHUD();
 
                     // P2P プレイヤー座標・ブキ状態同期（25fps）
@@ -4803,6 +5187,7 @@
             initThree();
             setupInputAndSettingsListeners();
             checkPortraitWarning();
+            applyHudLayout();
             refreshMobileControlsVisibility();
             animate();
         };
