@@ -50,6 +50,10 @@
             transform: scale(0.91);
             filter: brightness(1.2);
         }
+        .custom-hud-item.touch-action-btn.pressed {
+            transform: translate(-50%, -50%) scale(calc(var(--hud-scale, 1) * 0.92));
+            filter: brightness(1.2);
+        }
         /* ストリート×ネオン風ボタン */
         .splat-btn {
             transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
