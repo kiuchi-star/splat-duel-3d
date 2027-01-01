@@ -384,6 +384,9 @@
 
         <!-- ==================== スマホ横画面用 マルチタッチ仮想コントローラー（アイコン型＆自由配置対応） ==================== -->
         <div id="mobile-controls" class="hidden fixed inset-0 z-30 pointer-events-none">
+            <!-- 左半分フリー移動エリア（設定ON時：左半分のどこを押しても移動スティック化） -->
+            <div id="touch-move-zone" class="pointer-events-none fixed top-12 left-0 bottom-0 w-1/2"></div>
+
             <!-- 右半分スワイプ視点操作エリア -->
             <div id="touch-look-zone" class="pointer-events-auto fixed top-12 right-0 bottom-0 w-1/2"></div>
 
@@ -644,6 +647,13 @@
                             <option value="toggle">タップで潜伏ON/OFF切替（トグル）</option>
                         </select>
                     </div>
+                    <label class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-slate-800/80 cursor-pointer">
+                        <div>
+                            <div class="font-bold text-slate-200">🕹️ 左半分どこでも移動（フローティング）</div>
+                            <div class="text-[10px] text-slate-400">ONにすると画面左半分のどこを押しても移動スティックになります</div>
+                        </div>
+                        <input id="toggle-left-half-move" type="checkbox" checked class="w-4 h-4 accent-cyan-400 shrink-0" />
+                    </label>
                 </div>
 
                 <!-- マウス＆右画面スワイプ感度スライダー -->
@@ -862,6 +872,7 @@
             gyroSensitivity: 1.20,      // ジャイロ感度倍率
             touchUIMode: 'auto',        // 'auto' | 'on' | 'off'
             touchSubmergeMode: 'hold',  // 'hold' | 'toggle'
+            leftHalfMove: true,         // 左半分どこを押しても移動スティック化
             hudLayout: cloneDefaultHudLayout()
         };
 
@@ -888,6 +899,7 @@
                     if (typeof parsed.gyroSensitivity === 'number') userSettings.gyroSensitivity = Math.max(0.2, Math.min(3.0, parsed.gyroSensitivity));
                     if (['auto', 'on', 'off'].includes(parsed.touchUIMode)) userSettings.touchUIMode = parsed.touchUIMode;
                     if (['hold', 'toggle'].includes(parsed.touchSubmergeMode)) userSettings.touchSubmergeMode = parsed.touchSubmergeMode;
+                    if (typeof parsed.leftHalfMove === 'boolean') userSettings.leftHalfMove = parsed.leftHalfMove;
                     if (parsed.hudLayout && typeof parsed.hudLayout === 'object') {
                         Object.keys(DEFAULT_HUD_LAYOUT).forEach(k => {
                             const item = parsed.hudLayout[k];
@@ -1225,6 +1237,8 @@
             fireCooldown: 0,
             // ローラー専用状態
             rollerSwinging: 0,
+            rollerSwingDuration: 0.32,
+            rollerSwingType: 'horizontal', // 'horizontal' | 'vertical'
             isRolling: false,
             rollPaintAccum: 0,
             rollHitCooldown: 0,
@@ -2001,7 +2015,8 @@
             const {
                 origin, velocity, team, isLocal,
                 gravity = 22.0, damage = 34, paintRadius = 1.42,
-                maxLife = 1.8, isBlaster = false, blastRadius = 3.2
+                maxLife = 1.8, isBlaster = false, blastRadius = 3.2,
+                trailPaintDist = 0, trailPaintRadius = 0.7
             } = opts;
 
             const cfg = TEAM_CONFIG[team];
@@ -2029,7 +2044,10 @@
                 paintRadius,
                 life: maxLife,
                 isBlaster,
-                blastRadius
+                blastRadius,
+                trailPaintDist,
+                trailPaintRadius,
+                trailAccum: 0
             });
         }
 
@@ -2240,7 +2258,9 @@
                             gravity: 21.0,
                             damage: 34,
                             paintRadius: 1.38,
-                            maxLife: 0.72
+                            maxLife: 0.72,
+                            trailPaintDist: 3.4,
+                            trailPaintRadius: 0.72
                         });
 
                         if (Math.random() < 0.35) {
@@ -2269,7 +2289,9 @@
                         localPlayer.ink = Math.max(0, localPlayer.ink - 8.5);
                         const isVertical = !localPlayer.onGround; // ジャンプ中はタテ振り！
                         localPlayer.fireCooldown = isVertical ? 0.52 : 0.42;
-                        localPlayer.rollerSwinging = 0.32;
+                        localPlayer.rollerSwingDuration = isVertical ? 0.38 : 0.30;
+                        localPlayer.rollerSwinging = localPlayer.rollerSwingDuration;
+                        localPlayer.rollerSwingType = isVertical ? 'vertical' : 'horizontal';
                         SoundFX.playRollerSwing();
 
                         const muzzle = localPlayer.pos.clone().add(new THREE.Vector3(0, 1.05, 0));
@@ -2303,7 +2325,9 @@
                                 gravity: 24.0,
                                 damage: Math.abs(i) <= 1 ? 65 : 42,
                                 paintRadius: isVertical ? 1.48 : 1.62,
-                                maxLife: isVertical ? 0.85 : 0.55
+                                maxLife: isVertical ? 0.85 : 0.55,
+                                trailPaintDist: (i % 2 === 0) ? 3.2 : 0,
+                                trailPaintRadius: isVertical ? 0.82 : 0.90
                             });
 
                             sendNetData({
@@ -2323,7 +2347,8 @@
                     const horizSpeed = Math.hypot(localPlayer.vel.x, localPlayer.vel.z);
                     // ローラードラム回転アニメ
                     localPlayer.model.rollerDrumPivot.rotation.x -= horizSpeed * dt * 2.5;
-                    localPlayer.model.rollerGroup.rotation.x = 0.22;
+                    localPlayer.model.rollerGroup.rotation.set(0.22, 0, 0);
+                    localPlayer.model.rollerGroup.position.set(0, 0.75, -0.35);
 
                     if (horizSpeed > 0.4 && localPlayer.onGround) {
                         localPlayer.ink = Math.max(0, localPlayer.ink - 5.5 * dt);
@@ -2339,8 +2364,28 @@
                     checkRollerRunOver();
                 } else {
                     localPlayer.isRolling = false;
-                    // スイング中アニメ
-                    localPlayer.model.rollerGroup.rotation.x = localPlayer.rollerSwinging > 0 ? -0.65 : 0;
+                    // スイング中アニメ（横振り vs 縦振りを明確に区別）
+                    if (localPlayer.rollerSwinging > 0) {
+                        const p = 1 - (localPlayer.rollerSwinging / Math.max(0.01, localPlayer.rollerSwingDuration));
+                        if (localPlayer.rollerSwingType === 'vertical') {
+                            // 縦振り：ドラムを90度立てて頭上から真っ直ぐ振り下ろすモーション
+                            const swingX = p < 0.35
+                                ? (p / 0.35) * 1.15               // 頭上へ振りかぶり
+                                : 1.15 - ((p - 0.35) / 0.65) * 1.85; // 前方へ一気に振り下ろし
+                            localPlayer.model.rollerGroup.rotation.set(swingX, 0, Math.PI / 2);
+                            localPlayer.model.rollerGroup.position.set(0.32, 0.95, -0.28);
+                        } else {
+                            // 横振り：水平に構えて大きく振り抜くモーション
+                            const swingX = p < 0.3
+                                ? (p / 0.3) * 0.75
+                                : 0.75 - ((p - 0.3) / 0.7) * 1.35;
+                            localPlayer.model.rollerGroup.rotation.set(swingX, 0, 0);
+                            localPlayer.model.rollerGroup.position.set(0, 0.75, -0.35);
+                        }
+                    } else {
+                        localPlayer.model.rollerGroup.rotation.set(0, 0, 0);
+                        localPlayer.model.rollerGroup.position.set(0, 0.75, -0.35);
+                    }
                 }
             }
 
@@ -2439,8 +2484,12 @@
                             paintRadius: 1.9,
                             maxLife: 0.56,
                             isBlaster: true,
-                            blastRadius: 3.25
+                            blastRadius: 3.25,
+                            trailPaintDist: 2.1,
+                            trailPaintRadius: 1.05
                         });
+                        // ブラスター発射時の足元〜手前塗り（動線確保）
+                        dropInkUnderPoint(localPlayer.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), 1.05, gameState.myTeam, true);
 
                         sendNetData({
                             type: 'shoot',
@@ -3034,6 +3083,14 @@
                     scene.remove(b.mesh);
                     bullets.splice(i, 1);
                 } else {
+                    // 射撃の動線（飛跡の真下）にもインク飛沫を落とす
+                    if (b.trailPaintDist > 0 && (b.isLocal || gameState.isSolo)) {
+                        b.trailAccum += dist;
+                        if (b.trailAccum >= b.trailPaintDist) {
+                            b.trailAccum = 0;
+                            dropInkUnderPoint(nextPos, b.trailPaintRadius, b.team, b.isLocal && !gameState.isSolo);
+                        }
+                    }
                     b.pos.copy(nextPos);
                     b.mesh.position.copy(nextPos);
                 }
@@ -4534,11 +4591,21 @@
             const mobCtrl = document.getElementById('mobile-controls');
             const hint = document.getElementById('pointer-hint');
 
+            const moveZone = document.getElementById('touch-move-zone');
             if (active || layoutEditorState.active) {
                 mobCtrl.classList.remove('hidden');
                 if (hint) hint.classList.add('hidden');
+                if (moveZone) {
+                    const enableFreeMove = userSettings.leftHalfMove && !layoutEditorState.active;
+                    moveZone.classList.toggle('pointer-events-auto', enableFreeMove);
+                    moveZone.classList.toggle('pointer-events-none', !enableFreeMove);
+                }
             } else {
                 mobCtrl.classList.add('hidden');
+                if (moveZone) {
+                    moveZone.classList.remove('pointer-events-auto');
+                    moveZone.classList.add('pointer-events-none');
+                }
                 if (hint) {
                     hint.classList.remove('hidden');
                     hint.textContent = mouseState.isPointerLocked
@@ -4572,18 +4639,41 @@
                 touchControls.moveY = -ky / maxStickR;
             };
 
+            const startStickTracking = (t, floating) => {
+                touchControls.stickTouchId = t.identifier;
+                if (floating) {
+                    // タッチした位置へスティックをフローティング移動
+                    touchControls.stickCenterX = t.clientX;
+                    touchControls.stickCenterY = t.clientY;
+                    joyZone.style.left = t.clientX + 'px';
+                    joyZone.style.top = t.clientY + 'px';
+                    joyZone.classList.remove('hidden');
+                } else {
+                    const rect = joyBase.getBoundingClientRect();
+                    touchControls.stickCenterX = rect.left + rect.width / 2;
+                    touchControls.stickCenterY = rect.top + rect.height / 2;
+                }
+                updateStickFromTouch(t);
+            };
+
             joyZone.addEventListener('touchstart', (e) => {
                 if (layoutEditorState.active) return;
                 e.preventDefault();
                 SoundFX.ensure();
                 if (touchControls.stickTouchId !== null) return;
-                const t = e.changedTouches[0];
-                touchControls.stickTouchId = t.identifier;
-                const rect = joyBase.getBoundingClientRect();
-                touchControls.stickCenterX = rect.left + rect.width / 2;
-                touchControls.stickCenterY = rect.top + rect.height / 2;
-                updateStickFromTouch(t);
+                startStickTracking(e.changedTouches[0], false);
             }, { passive: false });
+
+            const moveZone = document.getElementById('touch-move-zone');
+            if (moveZone) {
+                moveZone.addEventListener('touchstart', (e) => {
+                    if (layoutEditorState.active || !userSettings.leftHalfMove) return;
+                    e.preventDefault();
+                    SoundFX.ensure();
+                    if (touchControls.stickTouchId !== null) return;
+                    startStickTracking(e.changedTouches[0], true);
+                }, { passive: false });
+            }
 
             // 右画面の空き領域スワイプで大きく振り向くRスティック風カメラ操作（ジャイロとの併用が快適）
             const lookZone = document.getElementById('touch-look-zone');
@@ -4704,6 +4794,7 @@
                         touchControls.moveX = 0;
                         touchControls.moveY = 0;
                         joyKnob.style.transform = 'translate(0px, 0px)';
+                        applyHudLayout();
                     }
                     if (id === touchControls.lookTouchId) {
                         touchControls.lookTouchId = null;
@@ -4782,6 +4873,8 @@
             document.getElementById('label-gyro-sens-val').textContent = userSettings.gyroSensitivity.toFixed(2) + 'x';
             document.getElementById('select-touch-ui').value = userSettings.touchUIMode;
             document.getElementById('select-touch-submerge-mode').value = userSettings.touchSubmergeMode;
+            const lhmEl = document.getElementById('toggle-left-half-move');
+            if (lhmEl) lhmEl.checked = userSettings.leftHalfMove;
         }
 
         function adjustSensitivityStep(delta) {
@@ -5030,6 +5123,11 @@
             document.getElementById('select-touch-submerge-mode').addEventListener('change', (e) => {
                 userSettings.touchSubmergeMode = e.target.value;
                 touchControls.squidToggled = false;
+                saveUserSettings();
+                refreshMobileControlsVisibility();
+            });
+            document.getElementById('toggle-left-half-move').addEventListener('change', (e) => {
+                userSettings.leftHalfMove = e.target.checked;
                 saveUserSettings();
                 refreshMobileControlsVisibility();
             });
