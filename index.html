@@ -3864,13 +3864,16 @@
          * 現在の画面回転角（0 / 90 / -90 / 270）を取得し、左右どちらの横持ちでもジャイロ軸が反転しないようにする
          */
         function getScreenOrientationAngle() {
+            let raw = 0;
             if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
-                return window.screen.orientation.angle;
+                raw = window.screen.orientation.angle;
+            } else if (typeof window.orientation === 'number') {
+                raw = window.orientation;
+            } else {
+                raw = window.innerWidth >= window.innerHeight ? 90 : 0;
             }
-            if (typeof window.orientation === 'number') {
-                return window.orientation;
-            }
-            return window.innerWidth >= window.innerHeight ? 90 : 0;
+            // 0 / 90 / 180 / 270 に正規化
+            return ((Math.round(raw / 90) * 90) % 360 + 360) % 360;
         }
 
         function checkPortraitWarning() {
@@ -3943,7 +3946,10 @@
 
             // 1. スプラ風ダイレクトエイム：角速度 devicemotion.rotationRate (deg/s) を積分してジンバルロックなしに視点回転
             window.addEventListener('devicemotion', (e) => {
-                if (!userSettings.gyroEnabled || gameState.mode !== 'playing' || gameState.isPaused) return;
+                if (!userSettings.gyroEnabled || gameState.mode !== 'playing' || gameState.isPaused) {
+                    gyroState.lastMotionTime = 0;
+                    return;
+                }
                 if (userSettings.gyroMode !== 'splat') return;
                 const rr = e.rotationRate;
                 if (!rr || (rr.alpha === null && rr.beta === null && rr.gamma === null)) return;
@@ -3953,29 +3959,34 @@
                 gyroState.lastMotionTime = now;
                 gyroState.hasMotionRate = true;
 
-                // iOSとAndroidともに rotationRate は deg/s 単位
+                // W3C DeviceMotionEvent.rotationRate 仕様（iOS Safari / Android Chrome 共通）:
+                // alpha = X軸(短辺)まわり, beta = Y軸(長辺)まわり, gamma = Z軸(画面法線)まわり [deg/s]
+                // ※ DeviceOrientationEvent (alpha=Z, beta=X, gamma=Y) と軸の並びが異なる点に注意
                 const degToRad = Math.PI / 180;
-                const rAlpha = (rr.alpha || 0) * degToRad; // 画面法線(Z)まわり回転
-                const rBeta  = (rr.beta  || 0) * degToRad; // 短辺(X)まわり回転
-                const rGamma = (rr.gamma || 0) * degToRad; // 長辺(Y)まわり回転
+                const rotX = (rr.alpha || 0) * degToRad; // X軸(短辺・左→右)まわり回転
+                const rotY = (rr.beta  || 0) * degToRad; // Y軸(長辺・下→上)まわり回転
+                const rotZ = (rr.gamma || 0) * degToRad; // Z軸(画面法線・奥→手前)まわり回転
 
                 const angle = getScreenOrientationAngle();
-                let yawRate = 0;
-                let pitchRate = 0;
+                let yawRate = 0;   // 正: 左を向く (localPlayer.yaw 増加), 負: 右を向く
+                let pitchRate = 0; // 正: 上を向く (localPlayer.pitch 増加), 負: 下を向く
 
                 if (angle === 90) {
-                    // 左辺が上・ホームボタン右の標準横持ち：
-                    // 左右パン（首振り＋ハンドル傾けブレンド）＆ 前後チルトで上下エイム
-                    yawRate = -(rBeta * 0.95 + rAlpha * 0.45);
-                    pitchRate = rGamma;
-                } else if (angle === -90 || angle === 270) {
-                    // 逆向きの横持ち：符号を自動反転して全く同じ操作感にする
-                    yawRate = (rBeta * 0.95 - rAlpha * 0.45);
-                    pitchRate = -rGamma;
+                    // 標準横持ち（反時計回り90度：画面上=+X, 画面左=+Y, 画面手前=+Z）
+                    yawRate = rotX * 0.85 + rotZ * 0.45;
+                    pitchRate = -rotY;
+                } else if (angle === 270) {
+                    // 逆向き横持ち（時計回り90度：画面上=-X, 画面左=-Y, 画面手前=+Z）
+                    yawRate = -rotX * 0.85 + rotZ * 0.45;
+                    pitchRate = rotY;
+                } else if (angle === 180) {
+                    // 逆さ縦持ち
+                    yawRate = -rotY * 0.85 + rotZ * 0.45;
+                    pitchRate = -rotX;
                 } else {
-                    // 縦持ち時
-                    yawRate = (rGamma * 0.85 + rAlpha * 0.45);
-                    pitchRate = rBeta;
+                    // 通常縦持ち（画面上=+Y, 画面右=+X, 画面手前=+Z）
+                    yawRate = rotY * 0.85 + rotZ * 0.45;
+                    pitchRate = rotX;
                 }
 
                 // 微小ノイズカット（静止時のドリフト防止デッドゾーン）
@@ -3985,7 +3996,7 @@
                 const gSens = 1.35 * userSettings.gyroSensitivity;
                 const ySign = userSettings.invertY ? -1 : 1;
 
-                localPlayer.yaw -= yawRate * dt * gSens;
+                localPlayer.yaw += yawRate * dt * gSens;
                 localPlayer.pitch = Math.max(-0.95, Math.min(0.95, localPlayer.pitch + pitchRate * dt * gSens * ySign));
             }, { passive: true });
 
@@ -4024,8 +4035,10 @@
             const g = gyroState.rawGamma;
             if (angle === 90) {
                 return { tiltRoll: b, tiltPitch: -g };
-            } else if (angle === -90 || angle === 270) {
+            } else if (angle === 270) {
                 return { tiltRoll: -b, tiltPitch: g };
+            } else if (angle === 180) {
+                return { tiltRoll: -g, tiltPitch: -b };
             }
             return { tiltRoll: g, tiltPitch: b };
         }
@@ -4040,6 +4053,14 @@
             }
             let diffRoll = tiltRoll - gyroState.baseTiltRoll;
             let diffPitch = tiltPitch - gyroState.baseTiltPitch;
+            // オイラー角の ±180度ラップ補正＆極端なジンバルロック跳ねクランプ
+            if (diffRoll > 180) diffRoll -= 360;
+            if (diffRoll < -180) diffRoll += 360;
+            if (diffPitch > 180) diffPitch -= 360;
+            if (diffPitch < -180) diffPitch += 360;
+            diffRoll = Math.max(-55, Math.min(55, diffRoll));
+            diffPitch = Math.max(-55, Math.min(55, diffPitch));
+
             // 中心付近 3.5度の遊び（デッドゾーン）
             const dead = 3.5;
             const rollInput = Math.abs(diffRoll) > dead ? (diffRoll - Math.sign(diffRoll) * dead) : 0;
