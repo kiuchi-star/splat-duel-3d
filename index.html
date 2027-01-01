@@ -43,16 +43,9 @@
             font-family: 'DotGothic16', monospace;
             color: #fefce8;
         }
-        #menu-preview-canvas {
-            position: fixed;
-            inset: 0;
-            display: block;
-            width: 100% !important;
-            height: 100% !important;
+        #game-canvas.pixel-canvas {
             image-rendering: pixelated;
             image-rendering: crisp-edges;
-            z-index: 35;
-            pointer-events: none;
         }
         .font-pixel-en {
             font-family: 'Press Start 2P', 'DotGothic16', monospace;
@@ -357,9 +350,6 @@
             <p class="text-[11px] text-amber-300 font-bold mt-1">※このゲームは横画面専用です。端末を横向きにしてください。</p>
         </div>
     </div>
-
-    <!-- ホーム画面専用：ローレゾ・ピクセル調3D技プレビューキャンバス -->
-    <canvas id="menu-preview-canvas"></canvas>
 
     <!-- ==================== 横画面専用・ピクセル調ホーム画面 ==================== -->
     <div id="menu-overlay" class="pixel-scanlines fixed inset-0 h-[100dvh] w-screen z-40 grid grid-cols-12 gap-3 lg:gap-5 p-3 lg:p-5 overflow-hidden">
@@ -1651,12 +1641,10 @@
         let previewWeaponGroups = {};
         let menuPreviewUpdate = null;
 
-        function initMenuPixelPreview() {
-            const pCanvas = document.getElementById('menu-preview-canvas');
-            if (!pCanvas || typeof THREE === 'undefined') return;
+        let menuPreviewResize = null;
 
-            const pRenderer = new THREE.WebGLRenderer({ canvas: pCanvas, antialias: false, powerPreference: 'high-performance' });
-            pRenderer.setPixelRatio(1);
+        function initMenuPixelPreview() {
+            if (!renderer || typeof THREE === 'undefined') return;
 
             const pScene = new THREE.Scene();
             pScene.background = new THREE.Color(0x141026);
@@ -1823,19 +1811,27 @@
                 dustMeshes.push({ mesh: dm, speed: 0.4 + Math.random() * 0.7, baseY: dm.position.y });
             }
 
-            function resizePreview() {
+            let lastMenuW = 0, lastMenuH = 0;
+            function resizePreview(force = false) {
+                if (gameState.mode !== 'menu') return;
                 const vw = Math.max(1, window.innerWidth);
                 const vh = Math.max(1, window.innerHeight);
+                if (!force && vw === lastMenuW && vh === lastMenuH) return;
+                lastMenuW = vw;
+                lastMenuH = vh;
                 const pixelScale = vw >= 1024 ? 4.0 : 3.2;
-                pRenderer.setSize(Math.max(160, Math.round(vw / pixelScale)), Math.max(90, Math.round(vh / pixelScale)), false);
+                renderer.setPixelRatio(1);
+                renderer.setSize(Math.max(160, Math.round(vw / pixelScale)), Math.max(90, Math.round(vh / pixelScale)), false);
+                renderer.domElement.classList.add('pixel-canvas');
                 pCamera.aspect = vw / vh;
                 const xOffset = vw >= 1024 ? Math.round(vw * 0.23) : Math.round(vw * 0.285);
                 const yOffset = -Math.round(vh * 0.02);
                 pCamera.setViewOffset(vw, vh, xOffset, yOffset, vw, vh);
                 pCamera.updateProjectionMatrix();
             }
-            window.addEventListener('resize', resizePreview);
-            resizePreview();
+            menuPreviewResize = resizePreview;
+            window.addEventListener('resize', () => resizePreview(true));
+            resizePreview(true);
 
             menuPreviewUpdate = () => {
                 const t = pClock.getElapsedTime();
@@ -1906,7 +1902,8 @@
                 pCamera.position.set(Math.sin(camAngle) * camDist, 5.2 + Math.sin(t * 0.5) * 0.25, Math.cos(camAngle) * camDist);
                 pCamera.lookAt(0, 1.45, 0.4);
 
-                pRenderer.render(pScene, pCamera);
+                resizePreview(false);
+                renderer.render(pScene, pCamera);
             };
         }
 
@@ -4353,7 +4350,6 @@
             }
 
             document.getElementById('menu-overlay').classList.add('hidden');
-            document.getElementById('menu-preview-canvas')?.classList.add('hidden');
             document.getElementById('result-overlay').classList.add('hidden');
             document.getElementById('settings-modal').classList.add('hidden');
             document.getElementById('respawn-banner').classList.add('hidden');
@@ -4500,7 +4496,7 @@
             document.getElementById('result-overlay').classList.add('hidden');
             document.getElementById('settings-modal').classList.add('hidden');
             document.getElementById('menu-overlay').classList.remove('hidden');
-            document.getElementById('menu-preview-canvas')?.classList.remove('hidden');
+            if (menuPreviewResize) menuPreviewResize(true);
         }
 
         function setMatchStatusUI(visible, text = '') {
@@ -5842,7 +5838,12 @@
 
         function syncRendererToViewport(force = false) {
             if (!camera || !renderer) return;
+            if (gameState.mode === 'menu') {
+                if (force && menuPreviewResize) menuPreviewResize(true);
+                return;
+            }
             const canvas = renderer.domElement;
+            canvas.classList.remove('pixel-canvas');
             const w = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
             const h = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
             if (!force && w === lastCanvasW && h === lastCanvasH) return;
