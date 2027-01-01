@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SAND DUEL 3D - ヨーギラス 1on1 砂まき対戦</title>
+    <title>ヨーギラス対戦 - PIXEL SAND BATTLE</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
     <!-- Three.js (r128) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- ヨーギラス3Dモデル ＆ 立体フィールドモジュール -->
@@ -17,17 +17,167 @@
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
     <style>
+        :root {
+            --px-bg: #151226;
+            --px-panel: #1f1a36;
+            --px-panel-dark: #110e1f;
+            --px-border: #fef3c7;
+            --px-green: #4ade80;
+            --px-gold: #fbbf24;
+            --px-red: #f43f5e;
+        }
         html, body {
             margin: 0;
             padding: 0;
             overflow: hidden;
             overscroll-behavior: none;
             touch-action: none;
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            background-color: #090d16;
+            font-family: 'DotGothic16', monospace;
+            background-color: var(--px-bg);
+            color: #fefce8;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+        }
+        .font-pixel-en {
+            font-family: 'Press Start 2P', 'DotGothic16', monospace;
+        }
+        .pixel-scanlines {
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(10, 8, 20, 0.20) 0px,
+                    rgba(10, 8, 20, 0.20) 2px,
+                    transparent 2px,
+                    transparent 4px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(9, 7, 18, 0.22) 0%,
+                    rgba(9, 7, 18, 0.04) 36%,
+                    rgba(9, 7, 18, 0.56) 54%,
+                    rgba(9, 7, 18, 0.84) 100%
+                );
+        }
+        .pixel-box {
+            background-color: rgba(31, 26, 54, 0.88);
+            border: 3px solid #fef3c7;
+            box-shadow:
+                inset 0 0 0 3px #110e1f,
+                inset 0 4px 0 3px rgba(255, 255, 255, 0.10),
+                0 6px 0 0 #090712,
+                6px 6px 0 0 rgba(9, 7, 18, 0.85);
+            border-radius: 0 !important;
+        }
+        .pixel-box-dark {
+            background-color: rgba(17, 14, 31, 0.92);
+            border: 2px solid #475569;
+            box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.6);
+            border-radius: 0 !important;
+        }
+        .pixel-hud-box {
+            background-color: rgba(17, 14, 31, 0.84);
+            border: 2px solid #fef3c7;
+            box-shadow: 0 3px 0 #090712;
+            border-radius: 0 !important;
+        }
+        .pixel-title {
+            color: #fef08a;
+            text-shadow:
+                3px 0 0 #090712, -3px 0 0 #090712, 0 3px 0 #090712, 0 -3px 0 #090712,
+                3px 3px 0 #090712, -3px 3px 0 #090712, 3px -3px 0 #090712, -3px -3px 0 #090712,
+                0 7px 0 #15803d, 4px 7px 0 #090712, -4px 7px 0 #090712, 0 10px 0 #090712;
+            letter-spacing: 0.08em;
+        }
+        .pixel-btn {
+            position: relative;
+            border: 3px solid #090712;
+            border-radius: 0 !important;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -4px 0 rgba(0, 0, 0, 0.32),
+                0 4px 0 #090712;
+            transition: transform 0.06s steps(2), box-shadow 0.06s steps(2), filter 0.06s;
+        }
+        .pixel-btn:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -4px 0 rgba(0, 0, 0, 0.32),
+                0 6px 0 #090712;
+        }
+        .pixel-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.25), 0 1px 0 #090712;
+        }
+        .pixel-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .pixel-slot {
+            position: relative;
+            background-color: #161229;
+            border: 3px solid #475569;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 3px 0 #090712;
+            border-radius: 0;
+            transition: transform 0.06s steps(2), border-color 0.08s;
+        }
+        .pixel-slot:hover {
+            border-color: #fbbf24;
+            background-color: #231d42;
+            transform: translateY(-2px);
+        }
+        .pixel-slot.selected {
+            border-color: #4ade80;
+            background-color: #16332c;
+            box-shadow:
+                inset 0 0 0 2px #090712,
+                inset 0 3px 0 rgba(74, 222, 128, 0.35),
+                0 4px 0 #090712;
+            transform: translateY(-2px);
+        }
+        @keyframes pixelBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.2; }
+        }
+        .animate-blink { animation: pixelBlink 0.9s steps(2) infinite; }
+        @keyframes pixelBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-bob { animation: pixelBob 1.1s steps(2) infinite; }
+        .pixel-meter {
+            display: flex;
+            gap: 2px;
+            height: 10px;
+            background: #090712;
+            padding: 2px;
+            border: 2px solid #334155;
+        }
+        .pixel-meter-seg {
+            flex: 1;
+            height: 100%;
+            background: #1e293b;
+        }
+        @media (max-height: 500px) {
+            #menu-overlay { padding: 6px 10px !important; gap: 8px !important; }
+            .home-header-badge { display: none !important; }
+            .home-title-icon { width: 30px !important; height: 30px !important; }
+            .pixel-title {
+                font-size: 22px !important;
+                text-shadow: 2px 0 0 #090712, -2px 0 0 #090712, 0 2px 0 #090712, 0 -2px 0 #090712, 0 4px 0 #15803d, 0 6px 0 #090712;
+            }
+            .util-bar .pixel-btn { padding: 4px 7px !important; font-size: 10px !important; }
+            .home-panel { padding: 7px 9px !important; gap: 6px !important; }
+            .home-panel-header { padding-bottom: 4px !important; }
+            .pixel-slot { padding: 4px 6px !important; border-width: 2px !important; }
+            .pixel-slot svg { width: 20px !important; height: 20px !important; }
+            #selected-weapon-detail { padding: 6px 8px !important; gap: 5px !important; }
+            .pixel-meter { height: 8px !important; padding: 1px !important; }
+            .home-solo-btn { padding: 6px 10px !important; }
+            .home-match-btn { padding: 5px 4px !important; }
+            .home-room-box { padding: 3px 4px !important; }
         }
         /* メニューや設定モーダル内だけは縦スクロール操作を許可 */
         .scrollable-panel {
@@ -195,111 +345,157 @@
         </div>
     </div>
 
-    <!-- ==================== タイトル＆ブキ選択＆マッチング画面 ==================== -->
-    <div id="menu-overlay" class="scrollable-panel fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
-        <div class="w-full max-w-4xl bg-slate-900/95 border-2 border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl my-auto">
-            <!-- ヘッダー -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 border-b border-slate-800 pb-3.5">
-                <div class="text-center sm:text-left">
-                    <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold tracking-wider text-slate-300 mb-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block shadow-[0_0_8px_#00e5ff]"></span>
-                        <span>Three.js × PeerJS P2P / PC＆スマホ横画面ジャイロ対応</span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block shadow-[0_0_8px_#ff3d7f]"></span>
+    <!-- ==================== 横画面専用・ピクセル調ホーム画面 ==================== -->
+    <div id="menu-overlay" class="pixel-scanlines fixed inset-0 h-[100dvh] w-screen z-40 grid grid-cols-12 gap-3 lg:gap-5 p-3 lg:p-5 overflow-hidden">
+        <!-- 左カラム（5/12）：ドット絵タイトルロゴ ＆ 3Dステージ鑑賞エリア -->
+        <aside class="col-span-5 flex flex-col justify-between min-h-0 pointer-events-none">
+            <div class="flex items-center gap-2.5 lg:gap-3.5 shrink-0">
+                <div class="pixel-box-dark p-1 shrink-0 animate-bob" aria-hidden="true">
+                    <svg class="home-title-icon w-10 h-10 lg:w-14 lg:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                        <rect x="7" y="1" width="2" height="2" fill="#84cc16"/>
+                        <rect x="6" y="3" width="4" height="1" fill="#65a30d"/>
+                        <rect x="4" y="4" width="8" height="4" fill="#84cc16"/>
+                        <rect x="3" y="5" width="1" height="3" fill="#65a30d"/>
+                        <rect x="12" y="5" width="1" height="3" fill="#65a30d"/>
+                        <rect x="5" y="5" width="2" height="2" fill="#090712"/>
+                        <rect x="6" y="5" width="1" height="1" fill="#ef4444"/>
+                        <rect x="9" y="5" width="2" height="2" fill="#090712"/>
+                        <rect x="9" y="5" width="1" height="1" fill="#ef4444"/>
+                        <rect x="4" y="8" width="8" height="5" fill="#65a30d"/>
+                        <rect x="6" y="9" width="4" height="3" fill="#e11d48"/>
+                        <rect x="7" y="10" width="2" height="1" fill="#fb7185"/>
+                        <rect x="4" y="13" width="3" height="2" fill="#4d7c0f"/>
+                        <rect x="9" y="13" width="3" height="2" fill="#4d7c0f"/>
+                        <rect x="1" y="14" width="2" height="1" fill="#fbbf24"/>
+                        <rect x="13" y="14" width="2" height="1" fill="#f43f5e"/>
+                    </svg>
+                </div>
+                <div class="text-left min-w-0">
+                    <div class="home-header-badge inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#090712] border-2 border-[#fbbf24] text-[8px] lg:text-[9px] font-pixel-en text-[#fef08a] mb-1">
+                        <span class="w-1.5 h-1.5 bg-[#fbbf24] inline-block"></span>
+                        <span>1on1 SAND BATTLE</span>
+                        <span class="w-1.5 h-1.5 bg-[#f43f5e] inline-block"></span>
                     </div>
-                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight italic bg-gradient-to-r from-cyan-300 via-white to-pink-400 bg-clip-text text-transparent">
-                        SAND DUEL 3D
+                    <h1 class="pixel-title text-2xl md:text-3xl lg:text-5xl font-bold leading-none whitespace-nowrap">
+                        ヨーギラス対戦
                     </h1>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2">
-                    <button id="btn-enable-gyro-title" class="splat-btn px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black flex items-center gap-1.5">
-                        <span>📱 ジャイロ視点を有効化</span>
-                    </button>
-                    <button id="btn-fullscreen-title" class="splat-btn px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-emerald-300 flex items-center gap-1.5">
-                        <span>⛶ 横画面フルスクリーン</span>
-                    </button>
-                    <button id="btn-open-settings-title" class="splat-btn px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-cyan-300 flex items-center gap-1.5">
-                        <span>⚙️ 設定</span>
-                    </button>
-                </div>
+            </div>
+        </aside>
+
+        <!-- 右カラム（7/12）：ユーティリティ ＋ わざ選択 ＋ 出撃＆マッチング -->
+        <main class="col-span-7 flex flex-col justify-between gap-2 lg:gap-3 min-h-0">
+            <div class="util-bar flex items-center justify-end gap-1.5 lg:gap-2 shrink-0">
+                <button id="btn-enable-gyro-title" class="pixel-btn px-2.5 py-1.5 lg:px-3 lg:py-2 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                    <span>[📱]</span><span>ジャイロ</span>
+                </button>
+                <button id="btn-fullscreen-title" class="pixel-btn px-2.5 py-1.5 lg:px-3 lg:py-2 bg-[#334155] text-[#4ade80] text-[10px] lg:text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                    <span>[⛶]</span><span>全画面</span>
+                </button>
+                <button id="btn-open-guide-title" class="pixel-btn px-2.5 py-1.5 lg:px-3 lg:py-2 bg-[#334155] text-[#fef08a] text-[10px] lg:text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                    <span>[?]</span><span>あそびかた</span>
+                </button>
+                <button id="btn-open-settings-title" class="pixel-btn px-2.5 py-1.5 lg:px-3 lg:py-2 bg-[#334155] text-white text-[10px] lg:text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                    <span>[*]</span><span>せってい</span>
+                </button>
             </div>
 
-            <!-- メインブキ選択（4種）＋サブウェポン紹介 -->
-            <div class="mb-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <h2 class="text-sm font-black text-slate-200 flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-xs">STEP 1</span>
-                        <span>ヨーギラスの技を選択（すべてサブ「サンドボム」付き！）</span>
-                    </h2>
-                    <span class="text-[11px] text-amber-300 font-bold">※ソロ練習中は 1〜4 キーでいつでも持ち替え可能</span>
-                </div>
-
-                <div id="weapon-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <!-- JSで4枚のブキカードを描画 -->
-                </div>
-            </div>
-
-            <!-- マッチング＆ソロ練習スタート -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <!-- オンライン1on1マッチング -->
-                <div class="lg:col-span-7 bg-slate-800/75 border border-slate-700 rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-black text-slate-200 flex items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded-md bg-pink-500 text-white text-[11px]">ONLINE 1on1</span>
-                            <span>4桁の合言葉で友達と対戦（90秒）</span>
+            <div class="flex flex-col gap-2 lg:gap-3.5 my-auto w-full lg:max-w-[680px] ml-auto">
+                <!-- わざせんたくウィンドウ -->
+                <section class="pixel-box home-panel p-3 lg:p-4 flex flex-col gap-2 lg:gap-3 shrink-0">
+                    <div class="home-panel-header flex items-center justify-between gap-2 border-b-2 border-[#334155] pb-1.5 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-pixel-en text-[8px] lg:text-[9px] px-1.5 py-0.5 bg-[#4ade80] text-[#090712]">MOVES</span>
+                            <h2 class="text-xs lg:text-sm font-bold text-[#fefce8]">ヨーギラスのわざ</h2>
+                        </div>
+                        <span class="text-[9px] lg:text-[10px] px-2 py-0.5 bg-[#090712] border border-[#fbbf24] text-[#fde68a] whitespace-nowrap">
+                            サブ：サンドボム
                         </span>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-stretch gap-3">
-                        <div class="sm:w-36 shrink-0">
-                            <label for="room-code-input" class="block text-[10px] font-bold text-slate-400 mb-1 text-center">合言葉（数字4桁）</label>
+                    <div id="weapon-cards-grid" class="grid grid-cols-2 gap-1.5 lg:gap-2.5 shrink-0"></div>
+                    <div id="selected-weapon-detail" class="pixel-box-dark p-2.5 lg:p-3.5 grid grid-cols-12 gap-2.5 lg:gap-3 items-center shrink-0"></div>
+                </section>
+
+                <!-- しゅつげき＆マッチングウィンドウ -->
+                <section class="pixel-box home-panel p-3 lg:p-4 flex flex-col gap-2 lg:gap-3 shrink-0">
+                    <button id="btn-solo" class="pixel-btn home-solo-btn w-full py-2 lg:py-3 px-3.5 bg-[#4ade80] text-[#090712] font-bold flex items-center justify-between">
+                        <div class="text-left flex items-center gap-2 min-w-0">
+                            <span class="text-xs lg:text-base leading-tight flex items-center gap-1 whitespace-nowrap">
+                                <span class="animate-blink">▶</span>
+                                <span>ソロれんしゅう</span>
+                            </span>
+                            <span class="text-[9px] lg:text-xs opacity-80 truncate">BOT 3たい・ぜん4わざ切替OK</span>
+                        </div>
+                        <span class="font-pixel-en text-[9px] lg:text-[10px] px-2 py-0.5 bg-[#090712] text-[#4ade80] shrink-0">1P GO!</span>
+                    </button>
+
+                    <div class="relative flex items-stretch gap-2 lg:gap-2.5">
+                        <div class="home-room-box w-28 lg:w-36 shrink-0 pixel-box-dark px-2 py-1 lg:py-1.5 flex flex-col justify-center focus-within:border-[#fbbf24]">
+                            <div class="flex items-center justify-between text-[8px] lg:text-[10px] text-slate-300 leading-none mb-0.5">
+                                <span class="text-[#f43f5e] font-bold">2P VS</span>
+                                <label for="room-code-input">あいことば</label>
+                            </div>
                             <input id="room-code-input" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="1234"
                                    placeholder="1234"
-                                   class="w-full text-center text-2xl font-black tracking-[0.25em] bg-slate-950 border-2 border-slate-600 focus:border-cyan-400 focus:outline-none rounded-xl py-2 text-white" />
+                                   class="font-pixel-en w-full text-center text-sm lg:text-lg tracking-[0.14em] bg-transparent focus:outline-none text-[#fde047]" />
                         </div>
-                        <div class="flex-1 grid grid-cols-2 gap-2.5">
-                            <button id="btn-host" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-sm flex flex-col items-center justify-center">
-                                <span>部屋を作る</span>
-                                <span class="text-[10px] font-bold opacity-80">ホスト（ゴールド砂）</span>
+
+                        <div class="flex-1 grid grid-cols-2 gap-1.5 lg:gap-2.5">
+                            <button id="btn-host" class="pixel-btn home-match-btn py-1.5 lg:py-2.5 px-2 bg-[#fbbf24] text-[#090712] font-bold flex flex-col items-center justify-center">
+                                <span class="text-[11px] lg:text-sm leading-tight whitespace-nowrap">へやをつくる</span>
+                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-80">GOLD (90s)</span>
                             </button>
-                            <button id="btn-guest" class="splat-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-sm flex flex-col items-center justify-center">
-                                <span>部屋に入る</span>
-                                <span class="text-[10px] font-bold opacity-85">ゲスト（クリムゾン砂）</span>
+                            <button id="btn-guest" class="pixel-btn home-match-btn py-1.5 lg:py-2.5 px-2 bg-[#f43f5e] text-white font-bold flex flex-col items-center justify-center">
+                                <span class="text-[11px] lg:text-sm leading-tight whitespace-nowrap">へやにはいる</span>
+                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-90">CRIMSON</span>
                             </button>
+                        </div>
+
+                        <div id="match-status-box" class="hidden absolute inset-0 z-10 pixel-box-dark border-[#fbbf24] bg-[#090712]/95 flex flex-col items-center justify-center p-1.5 text-center">
+                            <p id="match-status-text" class="text-xs text-[#fde047] animate-blink">せつぞくちゅう...</p>
+                            <button id="btn-cancel-match" class="mt-1 text-[10px] text-slate-300 hover:text-white underline">[キャンセル]</button>
                         </div>
                     </div>
+                </section>
+            </div>
+        </main>
+    </div>
 
-                    <!-- 待機ステータス -->
-                    <div id="match-status-box" class="hidden mt-3 bg-slate-950/90 border border-slate-700 rounded-xl p-2.5 text-center">
-                        <p id="match-status-text" class="text-xs font-bold text-amber-300 animate-pulse">接続準備中...</p>
-                        <button id="btn-cancel-match" class="mt-1 text-[11px] text-slate-400 hover:text-white underline">待機キャンセル</button>
+    <!-- ==================== あそびかた（操作ガイド）モーダル ==================== -->
+    <div id="controls-guide-modal" class="scrollable-panel hidden fixed inset-0 z-50 flex items-center justify-center bg-[#090712]/85 p-4 overflow-y-auto">
+        <div class="w-full max-w-lg pixel-box p-5 sm:p-6 my-auto">
+            <div class="flex items-center justify-between border-b-2 border-[#334155] pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-[#fef08a]">[?] あそびかた ＆ そうさほうほう</h3>
+                <button id="btn-close-guide-x" class="pixel-btn px-2.5 py-1 bg-[#334155] text-white text-xs">X</button>
+            </div>
+            <div class="space-y-3 text-xs text-[#fefce8]">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="pixel-box-dark p-3 space-y-1.5">
+                        <div class="font-bold text-[#4ade80]">[PC] キーボード＆マウス</div>
+                        <div><span class="text-[#fde047]">WASD / Space</span> : いどう / ジャンプ</div>
+                        <div><span class="text-[#fde047]">ひだりクリック</span> : メインわざ</div>
+                        <div><span class="text-[#fde047]">みぎクリック / Q,E</span> : サンドボム</div>
+                        <div><span class="text-[#fde047]">Shiftながおし</span> : ちちゅうもぐり</div>
+                        <div><span class="text-[#fde047]">1〜4キー</span> : わざきりかえ</div>
+                    </div>
+                    <div class="pixel-box-dark p-3 space-y-1.5">
+                        <div class="font-bold text-[#fbbf24]">[スマホ] よこがめん・ジャイロ</div>
+                        <div><span class="text-[#4ade80]">ひだりスティック</span> : いどう</div>
+                        <div><span class="text-[#4ade80]">ほんたいをかたむける</span> : ジャイロ</div>
+                        <div><span class="text-[#4ade80]">みぎがめんスワイプ</span> : せんかい</div>
+                        <div><span class="text-[#4ade80]">🎯ボタン</span> : してんリセット</div>
+                        <div><span class="text-[#4ade80]">[*]せってい</span> : ボタンはいちへんこう</div>
                     </div>
                 </div>
-
-                <!-- ソロ練習＆操作クイックガイド -->
-                <div class="lg:col-span-5 flex flex-col justify-between bg-slate-800/75 border border-slate-700 rounded-2xl p-4 gap-3">
-                    <div>
-                        <span class="text-xs font-black text-emerald-300 block mb-1">🎯 1人ですぐ試射＆ボム・感度テスト</span>
-                        <p class="text-[11px] text-slate-300 leading-relaxed">
-                            AIダミーBOT 3体相手に全4技とドリルライナー、サンドボム、砂の壁登りを自由に試せます。
-                        </p>
-                    </div>
-                    <button id="btn-solo" class="splat-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-emerald-300 to-emerald-500 text-slate-950 font-black text-base flex items-center justify-center gap-2">
-                        <span>🚀 ソロ練習モードで開始</span>
-                    </button>
+                <div class="pixel-box-dark border-[#4ade80] p-3 leading-relaxed">
+                    <div class="text-[#4ade80] font-bold mb-1">▶ バトルのコツ</div>
+                    じぶんのすなをまいて<span class="text-[#fde047]">ちちゅうにもぐると やく2.7ばいそく</span>でこうそくいどう＆すなほじゅう＆かべのぼりができるぞ！
                 </div>
             </div>
-
-            <!-- 操作サマリー -->
-            <div class="mt-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div><span class="text-cyan-300 font-black">PC移動</span> : WASD / Spaceジャンプ</div>
-                <div><span class="text-cyan-300 font-black">PC攻撃</span> : 左クリック / 右クリ:ボム</div>
-                <div><span class="text-pink-300 font-black">地中潜り</span> : Shift長押し（高速潜行）</div>
-                <div><span class="text-amber-300 font-black">スマホ</span> : 左スティック＋傾けてジャイロ視点</div>
-                <div class="col-span-2 sm:col-span-4 text-slate-400 border-t border-slate-800/80 pt-1.5 flex flex-wrap justify-between gap-2">
-                    <span>💡 地上歩きは遅め・<b class="text-amber-300">砂を撒いて地中に潜ると約2.7倍速</b>で高速潜行＆壁登り！（潜伏中は頭の角が見えます）</span>
-                    <span>💡 スマホは<b class="text-amber-300">本体を傾けてジャイロ照準</b>＋右画面スワイプで大きく旋回、「🎯視点リセット」で正面補正！</span>
-                </div>
-            </div>
+            <button id="btn-close-guide" class="pixel-btn mt-4 w-full py-2.5 bg-[#4ade80] text-[#090712] font-bold text-sm">
+                とじる
+            </button>
         </div>
     </div>
 
@@ -308,24 +504,24 @@
         <!-- 上部中央：スリムなタイマー＆塗り面積ゲージ -->
         <div class="w-full max-w-[270px] sm:max-w-sm mx-auto pt-1.5 sm:pt-2 px-2 flex flex-col items-center gap-0.5">
             <div class="flex items-center justify-between w-full text-[10px] sm:text-xs font-black drop-shadow">
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-amber-400/50">
+                <div class="flex items-center gap-1 pixel-hud-box px-2 py-0.5 border-[#fbbf24]">
                     <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
                     <span id="hud-pct-cyan" class="text-amber-300 text-xs sm:text-sm">0.0%</span>
                 </div>
 
                 <!-- 残り時間 -->
-                <div class="bg-slate-950/75 border border-slate-700/80 px-2.5 py-0.5 rounded-xl shadow flex items-center gap-1">
-                    <span id="hud-timer" class="text-base sm:text-xl font-black tracking-wider text-white leading-none">90</span>
+                <div class="pixel-hud-box px-3 py-0.5 border-[#fef3c7] flex items-center gap-1">
+                    <span id="hud-timer" class="font-pixel-en text-sm sm:text-base text-[#fef08a] leading-none">90</span>
                 </div>
 
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-rose-500/50">
+                <div class="flex items-center gap-1 pixel-hud-box px-2 py-0.5 border-[#f43f5e]">
                     <span id="hud-pct-magenta" class="text-rose-400 text-xs sm:text-sm">0.0%</span>
                     <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#e11d48]"></span>
                 </div>
             </div>
 
             <!-- 塗り率バー（極細） -->
-            <div class="w-full h-1.5 sm:h-2 bg-slate-950/75 rounded-full overflow-hidden border border-slate-700/70 flex p-[1px]">
+            <div class="w-full h-2 sm:h-2.5 bg-[#090712] overflow-hidden border-2 border-[#fef3c7] flex p-[1px]">
                 <div id="bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
                 <div class="flex-1"></div>
                 <div id="bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
@@ -334,8 +530,8 @@
 
         <!-- 左上：半透明2Dミニマップ（リアルタイム塗り状況表示・位置/サイズ/透過度カスタム可能） -->
         <div id="minimap-wrapper" data-hud-id="minimap"
-             class="custom-hud-item z-20 pointer-events-none rounded-2xl overflow-hidden bg-slate-950/55 border border-white/25 shadow-lg p-1 backdrop-blur-[2px]">
-            <canvas id="minimap-canvas" width="128" height="128" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] rounded-xl"></canvas>
+             class="custom-hud-item z-20 pointer-events-none pixel-hud-box overflow-hidden p-1">
+            <canvas id="minimap-canvas" width="128" height="128" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px]"></canvas>
         </div>
 
         <!-- 右上角：⚙️ 設定アイコンボタンのみ常時表示（押すと設定・ソロ練習メニュー・レイアウト編集を展開） -->
@@ -344,7 +540,7 @@
                 画面クリックで視点ロック
             </div>
             <button id="btn-hud-settings" aria-label="設定メニューを開く"
-                    class="w-10 h-10 rounded-full bg-slate-950/65 hover:bg-slate-800/90 border border-white/25 text-white/90 shadow-lg flex items-center justify-center backdrop-blur-sm active:scale-90 transition">
+                    class="pixel-btn w-10 h-10 bg-[#1f1a36] text-[#fef08a] flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -460,7 +656,7 @@
 
         <!-- リスポーン待機バナー -->
         <div id="respawn-banner" class="hidden fixed inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px]">
-            <div class="bg-slate-900/95 border-2 border-rose-500 rounded-3xl px-7 py-4 text-center shadow-2xl">
+            <div class="pixel-box border-[#f43f5e] px-7 py-4 text-center">
                 <p class="text-rose-400 font-black text-base sm:text-lg mb-0.5">💥 やられた！</p>
                 <p class="text-slate-200 text-xs sm:text-sm font-bold">リスポーンまで <span id="respawn-count" class="text-xl sm:text-2xl font-black text-white">3.0</span> 秒</p>
             </div>
@@ -468,7 +664,7 @@
 
         <!-- 下部中央：超スリム半透明ステータスバー（操作ボタンと被らないコンパクト設計） -->
         <div class="fixed bottom-1.5 sm:bottom-2 inset-x-0 flex justify-center pointer-events-none">
-            <div class="w-[215px] sm:w-[270px] bg-slate-950/60 border border-white/15 rounded-2xl px-2.5 py-1.5 shadow-lg backdrop-blur-[2px] flex items-center gap-2">
+            <div class="w-[225px] sm:w-[285px] pixel-hud-box px-2.5 py-1.5 flex items-center gap-2">
                 <!-- 極小チーム＆ブキピル -->
                 <div id="my-team-badge" class="px-1.5 py-1 rounded-lg font-black text-[9px] sm:text-[10px] text-slate-950 bg-cyan-400 shrink-0 text-center leading-tight">
                     <div id="hud-weapon-name">シューター</div>
@@ -550,7 +746,7 @@
 
     <!-- ==================== ESCポーズ＆設定・ソロ練習・クイックメニューモーダル ==================== -->
     <div id="settings-modal" class="scrollable-panel hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-        <div class="w-full max-w-lg bg-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-6 shadow-2xl animate-pop my-auto">
+        <div class="w-full max-w-lg pixel-box p-4 sm:p-6 animate-pop my-auto">
             <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
                 <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
                     <span>⚙️ メニュー・設定</span>
@@ -723,7 +919,7 @@
 
     <!-- ==================== 試合結果（リザルト）画面 ==================== -->
     <div id="result-overlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
-        <div class="w-full max-w-md bg-slate-900 border-2 border-slate-700 rounded-3xl p-7 text-center shadow-2xl animate-pop">
+        <div class="w-full max-w-md pixel-box p-7 text-center animate-pop">
             <p class="text-xs font-black tracking-widest text-amber-400 mb-1">TIME UP! - 砂まき最終判定</p>
             <h2 id="result-title" class="text-4xl font-black mb-4 text-white">WIN!</h2>
 
@@ -811,45 +1007,74 @@
         const BOMB_INK_COST = 65.0;       // サンドボムのインク消費65%
         const BASE_MOUSE_SENS = 0.0018;   // 基準マウス感度 (rad/px)
 
-        // 4種類のヨーギラス技定義（ローラーは代替技作成中のため現状維持）
+        // 4種類のヨーギラス技定義（ピクセルUI用タイプ色・アイコン付き）
         const WEAPONS = {
             shooter: {
                 id: 'shooter',
                 keyNum: '1',
-                name: '🟤 マッドショット',
-                shortName: 'マッドショット',
-                role: 'バランス連射技',
-                desc: '大きな口を開けて泥と砂の塊を高速連射！近〜中距離の砂まきと撃ち合いを両立。4発命中で撃破！',
+                name: 'マッドショット',
+                shortName: 'マッド',
+                typeName: 'じめん',
+                typeBg: '#92400e',
+                typeColor: '#fde68a',
+                role: 'バランスれんしゃ',
+                desc: 'おおきなくちをあけて どろとすなのかたまりを こうそくれんしゃ！4はつめいちゅうで げきは！',
                 stats: { range: 62, power: 58, paint: 75 }
             },
             roller: {
                 id: 'roller',
                 keyNum: '2',
-                name: '⚔️ アイアンテール',
-                shortName: 'アイアンテール',
-                role: '広範囲砂まき＆ハードローラー',
-                desc: '地上は立ちアイアンテール(横振り)、空中はジャンプアイアンテール(縦振り)！長押しでハードローラー突進！',
+                name: 'アイアンテール',
+                shortName: 'アイアン',
+                typeName: 'はがね',
+                typeBg: '#475569',
+                typeColor: '#e2e8f0',
+                role: 'ひろいぬり＆ハードローラー',
+                desc: 'ちじょうはヨコぶり、くうちゅうはタテぶり！ながおしで ハードローラーとっしん！',
                 stats: { range: 44, power: 95, paint: 96 }
             },
             charger: {
                 id: 'charger',
                 keyNum: '3',
-                name: '☄️ うちおとす',
+                name: 'うちおとす',
                 shortName: 'うちおとす',
-                role: '右投げレーザー狙撃',
-                desc: '右腕を大きく振りかぶって溜め、発光する石を一直線に超速投擲！フルチャージ140ダメージ一撃必殺！',
+                typeName: 'いわ',
+                typeBg: '#78350f',
+                typeColor: '#fcd34d',
+                role: 'みぎなげレーザーそげき',
+                desc: 'みぎうでをふりかぶってため、ひかるいしを いっちょくせんに ちょうそくとうてき！フル140ダメージ！',
                 stats: { range: 98, power: 100, paint: 68 }
             },
             blaster: {
                 id: 'blaster',
                 keyNum: '4',
-                name: '💥 ロックブラスト',
-                shortName: 'ロックブラスト',
-                role: '頭上特大岩・空中大爆発',
-                desc: '頭上に掲げた赤熱の特大岩を前方へ豪速球投擲し空中大爆発！直撃125ダメージ、爆風55ダメージ！',
+                name: 'ロックブラスト',
+                shortName: 'ロック',
+                typeName: 'いわ',
+                typeBg: '#9f1239',
+                typeColor: '#fda4af',
+                role: 'ずじょうとくだいいわ・だいばくはつ',
+                desc: 'ずじょうにかかげた せきねつのとくだいいわを ごうそっきゅうとうてき！ちょくげき125・ばくふう55！',
                 stats: { range: 56, power: 88, paint: 62 }
             }
         };
+
+        const WEAPON_PIXEL_ICONS = {
+            shooter: `<svg class="w-7 h-7 lg:w-8 lg:h-8" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="4" width="6" height="6" fill="#b45309"/><rect x="5" y="5" width="8" height="4" fill="#d97706"/><rect x="7" y="5" width="3" height="2" fill="#fde68a"/><rect x="8" y="8" width="4" height="2" fill="#78350f"/><rect x="2" y="6" width="2" height="2" fill="#fbbf24"/><rect x="3" y="10" width="2" height="2" fill="#b45309"/><rect x="12" y="2" width="2" height="2" fill="#fde047"/></svg>`,
+            roller: `<svg class="w-7 h-7 lg:w-8 lg:h-8" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="10" width="4" height="3" fill="#64748b"/><rect x="5" y="8" width="5" height="4" fill="#cbd5e1"/><rect x="9" y="5" width="4" height="5" fill="#f8fafc"/><rect x="12" y="3" width="2" height="4" fill="#7dd3fc"/><rect x="7" y="6" width="2" height="2" fill="#ffffff"/><rect x="3" y="3" width="1" height="3" fill="#7dd3fc"/><rect x="2" y="4" width="3" height="1" fill="#ffffff"/></svg>`,
+            charger: `<svg class="w-7 h-7 lg:w-8 lg:h-8" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="7" width="9" height="2" fill="#f59e0b"/><rect x="2" y="7" width="8" height="1" fill="#fef08a"/><rect x="10" y="5" width="4" height="6" fill="#fbbf24"/><rect x="9" y="6" width="6" height="4" fill="#fef08a"/><rect x="11" y="7" width="2" height="2" fill="#ffffff"/><rect x="6" y="4" width="2" height="1" fill="#fde047"/><rect x="5" y="11" width="2" height="1" fill="#fde047"/></svg>`,
+            blaster: `<svg class="w-7 h-7 lg:w-8 lg:h-8" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="3" width="8" height="10" fill="#4b362f"/><rect x="3" y="5" width="10" height="6" fill="#5c4033"/><rect x="6" y="4" width="2" height="3" fill="#f97316"/><rect x="8" y="6" width="3" height="2" fill="#ef4444"/><rect x="5" y="8" width="4" height="2" fill="#fbbf24"/><rect x="7" y="7" width="2" height="2" fill="#fef08a"/><rect x="2" y="2" width="2" height="2" fill="#fb923c"/><rect x="13" y="11" width="2" height="2" fill="#f43f5e"/></svg>`
+        };
+
+        function buildPixelMeter(value, colorHex) {
+            const filled = Math.round(value / 10);
+            let segs = '';
+            for (let i = 0; i < 10; i++) {
+                const bg = i < filled ? colorHex : '#1e293b';
+                segs += `<span class="pixel-meter-seg" style="background:${bg}"></span>`;
+            }
+            return `<div class="pixel-meter flex-1">${segs}</div>`;
+        }
 
         // ==================== ユーザー設定（localStorage保存） ====================
         const HUD_ITEM_LABELS = {
@@ -1320,7 +1545,7 @@
                 : type === 'kill'
                 ? 'bg-slate-900/95 border-cyan-400 text-cyan-200'
                 : 'bg-slate-800/95 border-amber-400';
-            el.className = `${styleClass} border-2 text-white px-4 py-2 rounded-2xl shadow-xl text-xs font-black animate-pop max-w-xs`;
+            el.className = `${styleClass} pixel-hud-box px-3.5 py-2 text-xs font-bold text-[#fefce8] animate-pop max-w-xs`;
             el.textContent = message;
             container.appendChild(el);
             setTimeout(() => {
@@ -1349,43 +1574,60 @@
             hitMarkerTimer = setTimeout(() => hm.classList.remove('active'), isKill ? 240 : 120);
         }
 
-        // ブキ選択カードの生成＆更新
+        // ピクセル調・技選択スロット＆詳細パネルの描画
         function renderWeaponCards() {
             const grid = document.getElementById('weapon-cards-grid');
             grid.innerHTML = '';
             Object.values(WEAPONS).forEach(w => {
                 const isSel = gameState.selectedWeapon === w.id;
-                const card = document.createElement('div');
-                card.className = `weapon-card cursor-pointer rounded-2xl border-2 p-3.5 bg-slate-800/75 border-slate-700 flex flex-col justify-between ${isSel ? 'selected' : 'hover:border-slate-500'}`;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `pixel-slot text-left cursor-pointer px-2 py-1.5 lg:px-3 lg:py-2.5 flex items-center justify-between gap-1.5 ${isSel ? 'selected' : ''}`;
                 card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-700">KEY ${w.keyNum}</span>
-                            <span class="text-[10px] font-bold text-amber-300">${w.role}</span>
+                    <div class="flex items-center gap-1.5 lg:gap-2 min-w-0">
+                        <span class="shrink-0">${WEAPON_PIXEL_ICONS[w.id] || ''}</span>
+                        <div class="text-[11px] sm:text-xs lg:text-sm font-bold text-[#fefce8] leading-none whitespace-nowrap flex items-center gap-1 truncate">
+                            ${isSel ? '<span class="text-[#4ade80] animate-blink shrink-0">▶</span>' : ''}
+                            <span>${w.name}</span>
                         </div>
-                        <h3 class="text-base font-black text-white mb-1">${w.name}</h3>
-                        <p class="text-[11px] text-slate-300 leading-snug mb-3">${w.desc}</p>
                     </div>
-                    <div class="space-y-1 text-[10px] font-bold text-slate-300">
-                        <div class="flex items-center gap-2">
-                            <span class="w-10 text-slate-400">射程</span>
-                            <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden"><div class="h-full bg-cyan-400" style="width:${w.stats.range}%"></div></div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="inline-block px-1 py-0.5 text-[8px] lg:text-[9px] leading-none border border-[#090712]" style="background:${w.typeBg};color:${w.typeColor};">${w.typeName}</span>
+                        <span class="font-pixel-en text-[7px] lg:text-[8px] px-1 py-0.5 bg-[#090712] ${isSel ? 'text-[#4ade80] border border-[#4ade80]' : 'text-slate-400 border border-[#334155]'}">${w.keyNum}</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => selectMainWeapon(w.id));
+                grid.appendChild(card);
+            });
+
+            const cur = WEAPONS[gameState.selectedWeapon];
+            const detailEl = document.getElementById('selected-weapon-detail');
+            if (cur && detailEl) {
+                detailEl.innerHTML = `
+                    <div class="col-span-7 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="text-[9px] lg:text-[10px] px-1.5 py-0.5 border border-[#090712] font-bold" style="background:${cur.typeBg};color:${cur.typeColor};">${cur.typeName}</span>
+                            <span class="text-xs lg:text-base font-bold text-[#fef08a] whitespace-nowrap">${cur.name}</span>
+                            <span class="text-[9px] lg:text-[10px] px-1.5 py-0.5 bg-[#16332c] text-[#4ade80] border border-[#4ade80] whitespace-nowrap">${cur.role}</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-10 text-slate-400">攻撃力</span>
-                            <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden"><div class="h-full bg-pink-400" style="width:${w.stats.power}%"></div></div>
+                        <p class="text-[10px] lg:text-xs text-slate-200 leading-relaxed">${cur.desc}</p>
+                    </div>
+                    <div class="col-span-5 space-y-1.5 text-[9px] lg:text-[11px]">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-11 lg:w-12 text-slate-300 shrink-0 whitespace-nowrap">しゃてい</span>
+                            ${buildPixelMeter(cur.stats.range, '#4ade80')}
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-10 text-slate-400">塗り力</span>
-                            <div class="flex-1 h-1.5 bg-slate-950 rounded-full overflow-hidden"><div class="h-full bg-amber-300" style="width:${w.stats.paint}%"></div></div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-11 lg:w-12 text-slate-300 shrink-0 whitespace-nowrap">こうげき</span>
+                            ${buildPixelMeter(cur.stats.power, '#f43f5e')}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-11 lg:w-12 text-slate-300 shrink-0 whitespace-nowrap">ぬりりょく</span>
+                            ${buildPixelMeter(cur.stats.paint, '#fbbf24')}
                         </div>
                     </div>
                 `;
-                card.addEventListener('click', () => {
-                    selectMainWeapon(w.id);
-                });
-                grid.appendChild(card);
-            });
+            }
         }
 
         function selectMainWeapon(weaponId) {
@@ -2158,11 +2400,11 @@
                 if (fireJustPressed && localPlayer.fireCooldown <= 0) {
                     localPlayer.isSubmerged = false;
                     touchControls.squidToggled = false;
-                    if (localPlayer.ink < 8.5) {
+                    if (localPlayer.ink < 17.0) {
                         localPlayer.fireCooldown = 0.25;
-                        triggerInkLowAlert('⚠️ 砂不足！ Shiftで潜伏回復しよう');
+                        triggerInkLowAlert('⚠️ 砂不足！ アイアンテールは17%消費します');
                     } else {
-                        localPlayer.ink = Math.max(0, localPlayer.ink - 8.5);
+                        localPlayer.ink = Math.max(0, localPlayer.ink - 17.0);
                         const isVertical = !localPlayer.onGround; // ジャンプ中はタテ振り！
                         localPlayer.fireCooldown = isVertical ? 0.52 : 0.42;
                         localPlayer.rollerSwingDuration = isVertical ? 0.38 : 0.30;
@@ -2246,7 +2488,7 @@
 
                     const horizSpeed = Math.hypot(localPlayer.vel.x, localPlayer.vel.z);
                     if (hasInk && horizSpeed > 0.4 && localPlayer.onGround) {
-                        localPlayer.ink = Math.max(0, localPlayer.ink - 5.5 * dt);
+                        localPlayer.ink = Math.max(0, localPlayer.ink - 11.0 * dt);
                         localPlayer.rollPaintAccum += dt;
                         if (localPlayer.rollPaintAccum >= 0.055) {
                             localPlayer.rollPaintAccum = 0;
@@ -2361,12 +2603,12 @@
                     localPlayer.isSubmerged = false;
                     touchControls.squidToggled = false;
                     if (localPlayer.fireCooldown <= 0) {
-                        if (localPlayer.ink < 23.8) {
+                        if (localPlayer.ink < 19.0) {
                             localPlayer.fireCooldown = 0.3;
-                            triggerInkLowAlert('⚠️ 砂不足！ ロックブラストは24%消費します');
+                            triggerInkLowAlert('⚠️ 砂不足！ ロックブラストは19%消費します');
                             return;
                         }
-                        localPlayer.ink = Math.max(0, localPlayer.ink - 23.8);
+                        localPlayer.ink = Math.max(0, localPlayer.ink - 19.0);
                         localPlayer.fireCooldown = 1.10;
                         if (localPlayer.model && localPlayer.model.larv) {
                             localPlayer.model.larv.blastThrowTimer = 0.44;
@@ -2388,7 +2630,7 @@
                             paintRadius: 2.5,
                             maxLife: 0.30,
                             isBlaster: true,
-                            blastRadius: 2.3,
+                            blastRadius: 3.0,
                             trailPaintDist: 1.8,
                             trailPaintRadius: 1.15
                         });
@@ -2898,9 +3140,9 @@
             );
             fireM.position.copy(pos);
             scene.add(fireM);
-            effects.push({ type: 'sphere', mesh: fireM, maxRadius: 2.4, elapsed: 0, duration: 0.34 });
+            effects.push({ type: 'sphere', mesh: fireM, maxRadius: 3.1, elapsed: 0, duration: 0.36 });
 
-            spawnShockwaveRing(pos, 2.5, b.team, 0.34);
+            spawnShockwaveRing(pos, 3.25, b.team, 0.36);
             spawnRichDebris(pos, 26, 5.2, 3.2, 'blast', 1.35);
             spawnRichDebris(pos, 12, 4.5, 2.8, 'spark', 1.05);
             spawnRichDebris(pos, 10, 2.2, 2.0, 'smoke', 1.3);
@@ -2919,7 +3161,7 @@
             }
 
             if (b.isLocal || gameState.isSolo) {
-                paintRadialSplash(pos, 1.8, b.team, b.isLocal && !gameState.isSolo);
+                paintRadialSplash(pos, 2.35, b.team, b.isLocal && !gameState.isSolo);
             }
 
             // 自分が撃ったブラスターの周囲爆風（55ダメージ）
@@ -4061,7 +4303,7 @@
                         SoundFX.playShoot();
                         spawnInkBullet({
                             origin, velocity: vel, team: gameState.enemyTeam, isLocal: false,
-                            gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 2.3
+                            gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 3.0
                         });
                     } else if (data.wep === 'roller') {
                         spawnInkBullet({
@@ -5053,8 +5295,8 @@
                     adjustSensitivityStep(0.10);
                 }
 
-                // ソロ練習中は 1〜4 キーで即座にブキ持ち替え
-                if (gameState.mode === 'playing' && gameState.isSolo && !gameState.isPaused) {
+                // タイトル画面やソロ練習中は 1〜4 キーで即座に技持ち替え
+                if ((gameState.mode === 'menu' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) || (gameState.mode === 'playing' && gameState.isSolo && !gameState.isPaused)) {
                     if (e.code === 'Digit1') { selectMainWeapon('shooter'); showToast('🟤 マッドショットに切替', 'info'); }
                     if (e.code === 'Digit2') { selectMainWeapon('roller');  showToast('⚔️ アイアンテール＆ハードローラーに切替', 'info'); }
                     if (e.code === 'Digit3') { selectMainWeapon('charger'); showToast('☄️ うちおとすに切替', 'info'); }
@@ -5163,6 +5405,13 @@
             });
 
             // 設定モーダルの各コントロール
+            const guideModal = document.getElementById('controls-guide-modal');
+            const closeGuide = () => guideModal && guideModal.classList.add('hidden');
+            document.getElementById('btn-open-guide-title')?.addEventListener('click', () => guideModal && guideModal.classList.remove('hidden'));
+            document.getElementById('btn-close-guide')?.addEventListener('click', closeGuide);
+            document.getElementById('btn-close-guide-x')?.addEventListener('click', closeGuide);
+            guideModal?.addEventListener('click', (e) => { if (e.target === guideModal) closeGuide(); });
+
             document.getElementById('btn-open-settings-title').addEventListener('click', () => {
                 syncSettingsUIToState();
                 openSettingsModal(false);
