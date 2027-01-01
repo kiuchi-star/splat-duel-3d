@@ -32,9 +32,11 @@
             -webkit-overflow-scrolling: touch;
         }
         #game-canvas {
+            position: fixed;
+            inset: 0;
             display: block;
-            width: 100vw;
-            height: 100vh;
+            width: 100% !important;
+            height: 100% !important;
             touch-action: none;
         }
         /* モバイル仮想ボタン共通スタイル */
@@ -1375,8 +1377,10 @@
         function initThree() {
             const canvas = document.getElementById('game-canvas');
             renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const initW = canvas.clientWidth || window.innerWidth;
+            const initH = canvas.clientHeight || window.innerHeight;
+            renderer.setSize(initW, initH, false);
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -1418,6 +1422,11 @@
             initPlayersAndHelpers();
 
             window.addEventListener('resize', onWindowResize);
+            document.addEventListener('fullscreenchange', () => setTimeout(onWindowResize, 80));
+            document.addEventListener('webkitfullscreenchange', () => setTimeout(onWindowResize, 80));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', onWindowResize);
+            }
         }
 
         /**
@@ -3671,6 +3680,7 @@
 
             resetTouchControllerStates();
             recalibrateGyroReference(false);
+            onWindowResize();
             refreshMobileControlsVisibility();
             updateScorePercentages();
             updateHUD();
@@ -4787,12 +4797,13 @@
             setupMultiTouchController();
             attachGyroListeners();
 
-            // 画面回転・リサイズ監視（スマホ縦画面時の横向き案内）
+            // 画面回転・リサイズ監視（スマホ縦画面時の横向き案内＋キャンバス再計測）
             window.addEventListener('orientationchange', () => {
                 setTimeout(() => {
-                    checkPortraitWarning();
+                    onWindowResize();
                     recalibrateGyroReference(false);
-                }, 150);
+                }, 120);
+                setTimeout(onWindowResize, 380);
             });
 
             document.getElementById('btn-portrait-fullscreen').addEventListener('click', requestLandscapeFullscreen);
@@ -5092,17 +5103,32 @@
             });
         }
 
-        function onWindowResize() {
+        let lastCanvasW = 0;
+        let lastCanvasH = 0;
+
+        function syncRendererToViewport(force = false) {
             if (!camera || !renderer) return;
-            camera.aspect = window.innerWidth / window.innerHeight;
+            const canvas = renderer.domElement;
+            const w = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+            const h = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+            if (!force && w === lastCanvasW && h === lastCanvasH) return;
+            lastCanvasW = w;
+            lastCanvasH = h;
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, false);
+        }
+
+        function onWindowResize() {
+            syncRendererToViewport(true);
             checkPortraitWarning();
         }
 
         // ==================== メインゲームループ ====================
         function animate() {
             requestAnimationFrame(animate);
+            syncRendererToViewport(false);
             const dt = Math.min(clock.getDelta(), 0.05);
 
             if (gameState.mode === 'menu') {
