@@ -7,7 +7,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
     <!-- Three.js (r128) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- ヨーギラス3Dモデル ＆ 立体フィールドモジュール -->
@@ -32,20 +32,12 @@
             overflow: hidden;
             overscroll-behavior: none;
             touch-action: none;
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            background-color: #090d16;
-            color: #ffffff;
+            font-family: 'DotGothic16', monospace;
+            background-color: var(--px-bg);
+            color: #fefce8;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
-        }
-        #menu-overlay, #controls-guide-modal, #settings-modal {
-            font-family: 'DotGothic16', monospace;
-            color: #fefce8;
-        }
-        #game-canvas.pixel-canvas {
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
         }
         .font-pixel-en {
             font-family: 'Press Start 2P', 'DotGothic16', monospace;
@@ -347,7 +339,9 @@
             <button id="btn-portrait-fullscreen" class="splat-btn py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm">
                 ⛶ フルスクリーン＆横画面ロックを試す
             </button>
-            <p class="text-[11px] text-amber-300 font-bold mt-1">※このゲームは横画面専用です。端末を横向きにしてください。</p>
+            <button id="btn-portrait-dismiss" class="py-2.5 px-4 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">
+                このままの向きで続行する
+            </button>
         </div>
     </div>
 
@@ -510,24 +504,24 @@
         <!-- 上部中央：スリムなタイマー＆塗り面積ゲージ -->
         <div class="w-full max-w-[270px] sm:max-w-sm mx-auto pt-1.5 sm:pt-2 px-2 flex flex-col items-center gap-0.5">
             <div class="flex items-center justify-between w-full text-[10px] sm:text-xs font-black drop-shadow">
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-amber-400/50">
+                <div class="flex items-center gap-1 pixel-hud-box px-2 py-0.5 border-[#fbbf24]">
                     <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
                     <span id="hud-pct-cyan" class="text-amber-300 text-xs sm:text-sm">0.0%</span>
                 </div>
 
                 <!-- 残り時間 -->
-                <div class="bg-slate-950/75 border border-slate-700/80 px-2.5 py-0.5 rounded-xl shadow flex items-center gap-1">
-                    <span id="hud-timer" class="text-base sm:text-xl font-black tracking-wider text-white leading-none">90</span>
+                <div class="pixel-hud-box px-3 py-0.5 border-[#fef3c7] flex items-center gap-1">
+                    <span id="hud-timer" class="font-pixel-en text-sm sm:text-base text-[#fef08a] leading-none">90</span>
                 </div>
 
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-rose-500/50">
+                <div class="flex items-center gap-1 pixel-hud-box px-2 py-0.5 border-[#f43f5e]">
                     <span id="hud-pct-magenta" class="text-rose-400 text-xs sm:text-sm">0.0%</span>
                     <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#e11d48]"></span>
                 </div>
             </div>
 
             <!-- 塗り率バー（極細） -->
-            <div class="w-full h-1.5 sm:h-2 bg-slate-950/75 rounded-full overflow-hidden border border-slate-700/70 flex p-[1px]">
+            <div class="w-full h-2 sm:h-2.5 bg-[#090712] overflow-hidden border-2 border-[#fef3c7] flex p-[1px]">
                 <div id="bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
                 <div class="flex-1"></div>
                 <div id="bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
@@ -536,8 +530,8 @@
 
         <!-- 左上：半透明2Dミニマップ（リアルタイム塗り状況表示・位置/サイズ/透過度カスタム可能） -->
         <div id="minimap-wrapper" data-hud-id="minimap"
-             class="custom-hud-item z-20 pointer-events-none rounded-2xl overflow-hidden bg-slate-950/55 border border-white/25 shadow-lg p-1 backdrop-blur-[2px]">
-            <canvas id="minimap-canvas" width="128" height="128" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] rounded-xl"></canvas>
+             class="custom-hud-item z-20 pointer-events-none pixel-hud-box overflow-hidden p-1">
+            <canvas id="minimap-canvas" width="128" height="128" class="block w-[96px] h-[96px] sm:w-[116px] sm:h-[116px]"></canvas>
         </div>
 
         <!-- 右上角：⚙️ 設定アイコンボタンのみ常時表示（押すと設定・ソロ練習メニュー・レイアウト編集を展開） -->
@@ -546,7 +540,7 @@
                 画面クリックで視点ロック
             </div>
             <button id="btn-hud-settings" aria-label="設定メニューを開く"
-                    class="w-10 h-10 rounded-full bg-slate-950/65 hover:bg-slate-800/90 border border-white/25 text-white/90 shadow-lg flex items-center justify-center backdrop-blur-sm active:scale-90 transition">
+                    class="pixel-btn w-10 h-10 bg-[#1f1a36] text-[#fef08a] flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -662,7 +656,7 @@
 
         <!-- リスポーン待機バナー -->
         <div id="respawn-banner" class="hidden fixed inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px]">
-            <div class="bg-slate-900/95 border-2 border-rose-500 rounded-3xl px-7 py-4 text-center shadow-2xl">
+            <div class="pixel-box border-[#f43f5e] px-7 py-4 text-center">
                 <p class="text-rose-400 font-black text-base sm:text-lg mb-0.5">💥 やられた！</p>
                 <p class="text-slate-200 text-xs sm:text-sm font-bold">リスポーンまで <span id="respawn-count" class="text-xl sm:text-2xl font-black text-white">3.0</span> 秒</p>
             </div>
@@ -670,7 +664,7 @@
 
         <!-- 下部中央：超スリム半透明ステータスバー（操作ボタンと被らないコンパクト設計） -->
         <div class="fixed bottom-1.5 sm:bottom-2 inset-x-0 flex justify-center pointer-events-none">
-            <div class="w-[215px] sm:w-[270px] bg-slate-950/60 border border-white/15 rounded-2xl px-2.5 py-1.5 shadow-lg backdrop-blur-[2px] flex items-center gap-2">
+            <div class="w-[225px] sm:w-[285px] pixel-hud-box px-2.5 py-1.5 flex items-center gap-2">
                 <!-- 極小チーム＆ブキピル -->
                 <div id="my-team-badge" class="px-1.5 py-1 rounded-lg font-black text-[9px] sm:text-[10px] text-slate-950 bg-cyan-400 shrink-0 text-center leading-tight">
                     <div id="hud-weapon-name">シューター</div>
@@ -925,7 +919,7 @@
 
     <!-- ==================== 試合結果（リザルト）画面 ==================== -->
     <div id="result-overlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
-        <div class="w-full max-w-md bg-slate-900 border-2 border-slate-700 rounded-3xl p-7 text-center shadow-2xl animate-pop">
+        <div class="w-full max-w-md pixel-box p-7 text-center animate-pop">
             <p class="text-xs font-black tracking-widest text-amber-400 mb-1">TIME UP! - 砂まき最終判定</p>
             <h2 id="result-title" class="text-4xl font-black mb-4 text-white">WIN!</h2>
 
@@ -1551,7 +1545,7 @@
                 : type === 'kill'
                 ? 'bg-slate-900/95 border-cyan-400 text-cyan-200'
                 : 'bg-slate-800/95 border-amber-400';
-            el.className = `${styleClass} border-2 text-white px-4 py-2 rounded-2xl shadow-xl text-xs font-black animate-pop max-w-xs`;
+            el.className = `${styleClass} pixel-hud-box px-3.5 py-2 text-xs font-bold text-[#fefce8] animate-pop max-w-xs`;
             el.textContent = message;
             container.appendChild(el);
             setTimeout(() => {
@@ -1636,283 +1630,9 @@
             }
         }
 
-
-        // ==================== ホーム画面専用：ローレゾ・ピクセル調3D技プレビュー ====================
-        let previewWeaponGroups = {};
-        let menuPreviewUpdate = null;
-
-        let menuPreviewResize = null;
-
-        function initMenuPixelPreview() {
-            if (!renderer || typeof THREE === 'undefined') return;
-
-            const pScene = new THREE.Scene();
-            pScene.background = new THREE.Color(0x141026);
-            pScene.fog = new THREE.FogExp2(0x18122b, 0.022);
-
-            const pCamera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.2, 120);
-            const pClock = new THREE.Clock();
-
-            pScene.add(new THREE.HemisphereLight(0xfde68a, 0x1e1b4b, 0.95));
-            const pDir = new THREE.DirectionalLight(0xffb86c, 1.15);
-            pDir.position.set(12, 18, 14);
-            pScene.add(pDir);
-            const pRim = new THREE.DirectionalLight(0x38bdf8, 0.5);
-            pRim.position.set(-14, 10, -10);
-            pScene.add(pRim);
-
-            // チェッカー床
-            const fCan = document.createElement('canvas');
-            fCan.width = 64; fCan.height = 64;
-            const fCtx = fCan.getContext('2d');
-            fCtx.fillStyle = '#26213d'; fCtx.fillRect(0, 0, 64, 64);
-            fCtx.fillStyle = '#312b4f'; fCtx.fillRect(0, 0, 32, 32); fCtx.fillRect(32, 32, 32, 32);
-            const fTex = new THREE.CanvasTexture(fCan);
-            fTex.wrapS = THREE.RepeatWrapping; fTex.wrapT = THREE.RepeatWrapping;
-            fTex.repeat.set(14, 14); fTex.magFilter = THREE.NearestFilter; fTex.minFilter = THREE.NearestFilter;
-            const pFloor = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshLambertMaterial({ map: fTex }));
-            pFloor.rotation.x = -Math.PI / 2;
-            pScene.add(pFloor);
-
-            const addSplat = (x, z, r, c) => {
-                const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.06, 10), new THREE.MeshLambertMaterial({ color: c }));
-                m.position.set(x, 0.03, z);
-                pScene.add(m);
-            };
-            addSplat(-3.2, 4.8, 3.2, 0xfacc15);
-            addSplat(-5.4, 2.8, 2.1, 0xf59e0b);
-            addSplat(4.0, -3.5, 3.4, 0xf43f5e);
-            addSplat(5.6, -1.2, 1.9, 0xe11d48);
-
-            const centerBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 5.2), new THREE.MeshLambertMaterial({ color: 0x334155 }));
-            centerBase.position.set(0, 0.55, 0);
-            const centerTop = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.14, 5.3), new THREE.MeshLambertMaterial({ color: 0x34d399 }));
-            centerTop.position.set(0, 1.12, 0);
-            pScene.add(centerBase, centerTop);
-
-            [
-                { x: -7.5, y: 1.0, z: -5.5, w: 3.2, h: 2.0, d: 3.2, c: 0x475569 },
-                { x: 7.2, y: 1.2, z: -4.8, w: 3.0, h: 2.4, d: 3.0, c: 0xbe123c },
-                { x: -6.8, y: 0.7, z: 6.2, w: 2.8, h: 1.4, d: 2.8, c: 0xb45309 }
-            ].forEach(b => {
-                const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshLambertMaterial({ color: b.c }));
-                m.position.set(b.x, b.y, b.z);
-                pScene.add(m);
-            });
-
-            // ボクセル風ヨーギラス
-            const larvGroup = new THREE.Group();
-            larvGroup.position.set(0, 1.2, 0);
-            pScene.add(larvGroup);
-
-            const greenMat = new THREE.MeshLambertMaterial({ color: 0x84cc16 });
-            const darkGreenMat = new THREE.MeshLambertMaterial({ color: 0x65a30d });
-            const redMat = new THREE.MeshLambertMaterial({ color: 0xe11d48 });
-            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-            const blackMat = new THREE.MeshBasicMaterial({ color: 0x090712 });
-
-            const body = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.25, 1.1), darkGreenMat);
-            body.position.set(0, 0.85, 0);
-            const belly = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.78, 0.14), redMat);
-            belly.position.set(0, 0.82, 0.54);
-            larvGroup.add(body, belly);
-
-            const headGroup = new THREE.Group();
-            headGroup.position.set(0, 1.72, 0.05);
-            larvGroup.add(headGroup);
-            headGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.95, 1.05), greenMat));
-            const horn = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.65, 0.32), greenMat);
-            horn.position.set(0, 0.75, -0.05);
-            headGroup.add(horn);
-
-            [-0.28, 0.28].forEach(ex => {
-                const bg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.08), blackMat);
-                bg.position.set(ex, 0.12, 0.52);
-                const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.1), eyeMat);
-                pupil.position.set(ex, 0.14, 0.53);
-                headGroup.add(bg, pupil);
-            });
-            const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.12), blackMat);
-            mouth.position.set(0, -0.22, 0.52);
-            headGroup.add(mouth);
-
-            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.55), darkGreenMat);
-            legL.position.set(-0.38, 0.19, 0.05);
-            const legR = legL.clone(); legR.position.x = 0.38;
-            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.52, 0.32), greenMat);
-            armL.position.set(-0.82, 0.92, 0.15);
-            const armR = armL.clone(); armR.position.x = 0.82;
-            larvGroup.add(legL, legR, armL, armR);
-
-            const tailPivot = new THREE.Group();
-            tailPivot.position.set(0, 0.45, -0.55);
-            const tailMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.85), darkGreenMat);
-            tailMesh.position.set(0, 0.05, -0.38);
-            tailPivot.add(tailMesh);
-            larvGroup.add(tailPivot);
-
-            // ① マッドショット
-            const mudGroup = new THREE.Group();
-            larvGroup.add(mudGroup);
-            const mudShots = [];
-            const mudMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-            const mudHiMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
-            for (let i = 0; i < 4; i++) {
-                const shot = new THREE.Group();
-                const core = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), mudMat);
-                const hi = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), mudHiMat);
-                hi.position.set(0.08, 0.08, 0.08);
-                shot.add(core, hi);
-                mudGroup.add(shot);
-                mudShots.push({ mesh: shot, phase: i * 0.25 });
-            }
-            const mudSplashes = [];
-            for (let i = 0; i < 6; i++) {
-                const sp = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), i % 2 === 0 ? mudMat : mudHiMat);
-                mudGroup.add(sp);
-                mudSplashes.push({ mesh: sp, angle: (i / 6) * Math.PI * 2 });
-            }
-
-            // ② アイアンテール
-            const ironGroup = new THREE.Group();
-            larvGroup.add(ironGroup);
-            const ironTail = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 1.55), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-            ironTail.position.set(0, 0.55, -1.1);
-            const ironRing = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.08, 6, 16), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 }));
-            ironRing.rotation.x = Math.PI / 2; ironRing.position.set(0, 0.65, 0);
-            ironGroup.add(ironTail, ironRing);
-
-            // ③ うちおとす
-            const smackGroup = new THREE.Group();
-            larvGroup.add(smackGroup);
-            const smackStone = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-            smackStone.position.set(0.95, 1.45, 0.45);
-            const smackLaser = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 7.5), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.82 }));
-            smackLaser.position.set(0.95, 1.45, 4.2);
-            smackGroup.add(smackStone, smackLaser);
-
-            // ④ ロックブラスト
-            const blastGroup = new THREE.Group();
-            larvGroup.add(blastGroup);
-            const hugeRock = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 1.25), new THREE.MeshLambertMaterial({ color: 0x4b362f, emissive: 0xdc2626, emissiveIntensity: 0.55 }));
-            hugeRock.position.set(0, 3.15, 0.15);
-            const rockCrack = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.22, 1.32), new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true }));
-            rockCrack.position.copy(hugeRock.position);
-            blastGroup.add(hugeRock, rockCrack);
-
-            previewWeaponGroups = { shooter: mudGroup, roller: ironGroup, charger: smackGroup, blaster: blastGroup };
-            Object.keys(previewWeaponGroups).forEach(k => { previewWeaponGroups[k].visible = (k === gameState.selectedWeapon); });
-
-            const dustMeshes = [];
-            for (let i = 0; i < 24; i++) {
-                const dm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfbbf24 : 0xf43f5e }));
-                dm.position.set((Math.random() - 0.5) * 18, Math.random() * 6 + 0.5, (Math.random() - 0.5) * 18);
-                pScene.add(dm);
-                dustMeshes.push({ mesh: dm, speed: 0.4 + Math.random() * 0.7, baseY: dm.position.y });
-            }
-
-            let lastMenuW = 0, lastMenuH = 0;
-            function resizePreview(force = false) {
-                if (gameState.mode !== 'menu') return;
-                const vw = Math.max(1, window.innerWidth);
-                const vh = Math.max(1, window.innerHeight);
-                if (!force && vw === lastMenuW && vh === lastMenuH) return;
-                lastMenuW = vw;
-                lastMenuH = vh;
-                const pixelScale = vw >= 1024 ? 4.0 : 3.2;
-                renderer.setPixelRatio(1);
-                renderer.setSize(Math.max(160, Math.round(vw / pixelScale)), Math.max(90, Math.round(vh / pixelScale)), false);
-                renderer.domElement.classList.add('pixel-canvas');
-                pCamera.aspect = vw / vh;
-                const xOffset = vw >= 1024 ? Math.round(vw * 0.23) : Math.round(vw * 0.285);
-                const yOffset = -Math.round(vh * 0.02);
-                pCamera.setViewOffset(vw, vh, xOffset, yOffset, vw, vh);
-                pCamera.updateProjectionMatrix();
-            }
-            menuPreviewResize = resizePreview;
-            window.addEventListener('resize', () => resizePreview(true));
-            resizePreview(true);
-
-            menuPreviewUpdate = () => {
-                const t = pClock.getElapsedTime();
-                const wep = gameState.selectedWeapon;
-
-                larvGroup.position.y = 1.2 + Math.abs(Math.sin(t * 2.8)) * 0.08;
-                headGroup.rotation.y = Math.sin(t * 1.4) * 0.12;
-                armL.rotation.x = 0;
-                armR.rotation.x = 0;
-                mouth.scale.set(1, 0.4, 1);
-                tailPivot.rotation.y = Math.sin(t * 3.5) * 0.25;
-
-                if (wep === 'shooter') {
-                    const pulse = (t * 2.2) % 1;
-                    mouth.scale.set(1.2, 0.8 + Math.sin(pulse * Math.PI) * 0.9, 1);
-                    headGroup.rotation.x = -Math.sin(pulse * Math.PI) * 0.14;
-                    mudShots.forEach(s => {
-                        const u = (t * 0.95 + s.phase) % 1;
-                        const z = 0.65 + u * 3.6;
-                        const y = 1.50 + Math.sin(u * Math.PI) * 0.95 - u * 1.38;
-                        s.mesh.position.set(Math.sin(s.phase * 12) * 0.14, Math.max(0.15, y), z);
-                        s.mesh.rotation.set(t * 7, t * 5, 0);
-                        s.mesh.scale.setScalar(1.0 - u * 0.25);
-                    });
-                    const spU = (t * 3.8) % 1;
-                    mudSplashes.forEach(sp => {
-                        const r = 0.25 + spU * 0.95;
-                        sp.mesh.position.set(Math.cos(sp.angle) * r, 0.12 + Math.sin(spU * Math.PI) * 0.55, 4.15 + Math.sin(sp.angle) * r);
-                        sp.mesh.scale.setScalar(Math.max(0.01, 1.0 - spU));
-                    });
-                } else if (wep === 'roller') {
-                    headGroup.rotation.x = 0;
-                    const swing = Math.sin(t * 5.2);
-                    larvGroup.rotation.y = swing * 0.55;
-                    ironTail.rotation.y = swing * 1.1;
-                    ironRing.rotation.z = t * 4.5;
-                    ironRing.scale.setScalar(0.95 + Math.abs(swing) * 0.2);
-                } else if (wep === 'charger') {
-                    headGroup.rotation.x = 0;
-                    larvGroup.rotation.y = -0.25;
-                    armR.rotation.x = -1.6;
-                    const ch = 0.85 + Math.sin(t * 7.5) * 0.2;
-                    smackStone.scale.setScalar(ch);
-                    smackStone.rotation.set(t * 4, t * 5, 0);
-                    smackLaser.material.opacity = 0.45 + Math.abs(Math.sin(t * 6)) * 0.45;
-                } else if (wep === 'blaster') {
-                    headGroup.rotation.x = -0.1;
-                    larvGroup.rotation.y = 0;
-                    armL.rotation.x = -2.4;
-                    armR.rotation.x = -2.4;
-                    hugeRock.position.y = 3.1 + Math.sin(t * 4.0) * 0.14;
-                    hugeRock.rotation.set(t * 1.2, t * 1.8, 0);
-                    rockCrack.position.copy(hugeRock.position);
-                    rockCrack.rotation.copy(hugeRock.rotation);
-                }
-
-                if (wep !== 'roller' && wep !== 'charger') {
-                    larvGroup.rotation.y = Math.sin(t * 0.9) * 0.18;
-                }
-
-                dustMeshes.forEach((d, idx) => {
-                    d.mesh.position.y = d.baseY + Math.sin(t * d.speed + idx) * 0.6;
-                    d.mesh.rotation.y += 0.03;
-                });
-
-                const camAngle = Math.sin(t * 0.38) * 0.42;
-                const camDist = 11.0 + Math.cos(t * 0.38) * 0.4;
-                pCamera.position.set(Math.sin(camAngle) * camDist, 5.2 + Math.sin(t * 0.5) * 0.25, Math.cos(camAngle) * camDist);
-                pCamera.lookAt(0, 1.45, 0.4);
-
-                resizePreview(false);
-                renderer.render(pScene, pCamera);
-            };
-        }
-
         function selectMainWeapon(weaponId) {
             if (!WEAPONS[weaponId]) return;
             gameState.selectedWeapon = weaponId;
-            Object.keys(previewWeaponGroups).forEach(k => {
-                if (previewWeaponGroups[k]) previewWeaponGroups[k].visible = (k === weaponId);
-            });
             renderWeaponCards();
 
             // モデルのブキ表示切替＆状態リセット
@@ -4496,7 +4216,6 @@
             document.getElementById('result-overlay').classList.add('hidden');
             document.getElementById('settings-modal').classList.add('hidden');
             document.getElementById('menu-overlay').classList.remove('hidden');
-            if (menuPreviewResize) menuPreviewResize(true);
         }
 
         function setMatchStatusUI(visible, text = '') {
@@ -4727,7 +4446,11 @@
 
         function checkPortraitWarning() {
             const warnEl = document.getElementById('portrait-warning');
-            const isPortrait = window.innerHeight > window.innerWidth * 1.02;
+            if (!isTouchCapableDevice() || touchControls.portraitDismissed) {
+                warnEl.classList.add('hidden');
+                return;
+            }
+            const isPortrait = window.innerHeight > window.innerWidth * 1.05;
             if (isPortrait) {
                 warnEl.classList.remove('hidden');
             } else {
@@ -5528,7 +5251,10 @@
             });
 
             document.getElementById('btn-portrait-fullscreen').addEventListener('click', requestLandscapeFullscreen);
-
+            document.getElementById('btn-portrait-dismiss').addEventListener('click', () => {
+                touchControls.portraitDismissed = true;
+                document.getElementById('portrait-warning').classList.add('hidden');
+            });
 
             document.getElementById('btn-enable-gyro-title').addEventListener('click', () => requestAndEnableGyro(true));
             document.getElementById('btn-request-gyro-modal').addEventListener('click', () => requestAndEnableGyro(true));
@@ -5838,12 +5564,7 @@
 
         function syncRendererToViewport(force = false) {
             if (!camera || !renderer) return;
-            if (gameState.mode === 'menu') {
-                if (force && menuPreviewResize) menuPreviewResize(true);
-                return;
-            }
             const canvas = renderer.domElement;
-            canvas.classList.remove('pixel-canvas');
             const w = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
             const h = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
             if (!force && w === lastCanvasW && h === lastCanvasH) return;
@@ -5868,7 +5589,11 @@
             if (stageField) stageField.update(dt, clock.getElapsedTime());
 
             if (gameState.mode === 'menu') {
-                if (menuPreviewUpdate) menuPreviewUpdate();
+                const t = clock.getElapsedTime() * 0.16;
+                camera.position.set(Math.sin(t) * 25, 15.5, Math.cos(t) * 25);
+                camera.up.set(0, 1, 0);
+                camera.lookAt(0, 1.4, 0);
+                renderer.render(scene, camera);
                 return;
             }
 
@@ -5943,7 +5668,6 @@
             syncSettingsUIToState();
             renderWeaponCards();
             initThree();
-            initMenuPixelPreview();
             setupInputAndSettingsListeners();
             checkPortraitWarning();
             applyHudLayout();
