@@ -379,7 +379,7 @@
                 <div class="text-left min-w-0">
                     <div class="home-header-badge inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#090712] border-2 border-[#fbbf24] text-[8px] lg:text-[9px] font-pixel-en text-[#fef08a] mb-1">
                         <span class="w-1.5 h-1.5 bg-[#fbbf24] inline-block"></span>
-                        <span>1on1 SAND BATTLE</span>
+                        <span>1vs1 SAND BATTLE</span>
                         <span class="w-1.5 h-1.5 bg-[#f43f5e] inline-block"></span>
                     </div>
                     <h1 class="pixel-title text-2xl md:text-3xl lg:text-5xl font-bold leading-none whitespace-nowrap">
@@ -436,10 +436,14 @@
                         <span class="font-pixel-en text-[9px] lg:text-[10px] px-2 py-0.5 bg-[#090712] text-[#4ade80] shrink-0">1P GO!</span>
                     </button>
 
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[9px] lg:text-[11px] text-slate-300 font-bold">オンラインたいせん：</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 pixel-box-dark px-2 py-0.5 focus-within:border-[#4ade80]">
+                            <label for="player-name-input" class="text-[9px] lg:text-[10px] text-[#4ade80] font-bold shrink-0">なまえ</label>
+                            <input id="player-name-input" type="text" maxlength="10" value="ヨーギラス" placeholder="なまえ"
+                                   class="w-24 lg:w-28 bg-transparent text-[10px] lg:text-xs font-bold text-[#fefce8] focus:outline-none" />
+                        </div>
                         <div class="flex items-center gap-1.5">
-                            <button id="btn-mode-1v1" type="button" class="pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold">1on1 (2P)</button>
+                            <button id="btn-mode-1v1" type="button" class="pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold">1vs1 (2P)</button>
                             <button id="btn-mode-2v2" type="button" class="pixel-btn px-2.5 py-1 bg-[#334155] text-slate-200 text-[10px] lg:text-xs font-bold">2vs2 (4P)</button>
                         </div>
                     </div>
@@ -447,7 +451,7 @@
                     <div class="relative flex items-stretch gap-2 lg:gap-2.5">
                         <div class="home-room-box w-28 lg:w-36 shrink-0 pixel-box-dark px-2 py-1 lg:py-1.5 flex flex-col justify-center focus-within:border-[#fbbf24]">
                             <div class="flex items-center justify-between text-[8px] lg:text-[10px] text-slate-300 leading-none mb-0.5">
-                                <span id="match-mode-badge" class="text-[#f43f5e] font-bold">1on1</span>
+                                <span id="match-mode-badge" class="text-[#f43f5e] font-bold">1vs1</span>
                                 <label for="room-code-input">あいことば</label>
                             </div>
                             <input id="room-code-input" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="1234"
@@ -518,12 +522,14 @@
 
     <!-- ==================== 対戦中 HUD（ミニマル＆カスタマイズ対応） ==================== -->
     <div id="hud-overlay" class="hidden fixed inset-0 z-20 pointer-events-none">
+        <!-- 左下：キルログ（参加者全員に表示） -->
+        <div id="killfeed-container" class="fixed bottom-3 left-3 z-25 flex flex-col-reverse items-start gap-1 pointer-events-none max-w-[60vw]"></div>
         <!-- 上部中央：スリムなタイマー＆塗り面積ゲージ -->
         <div class="w-full max-w-[270px] sm:max-w-sm mx-auto pt-1.5 sm:pt-2 px-2 flex flex-col items-center gap-0.5">
             <div class="flex items-center justify-between w-full text-[10px] sm:text-xs font-black drop-shadow">
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-amber-400/50">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
-                    <span id="hud-pct-cyan" class="text-amber-300 text-xs sm:text-sm">0.0%</span>
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-cyan-400/60">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00e5ff]"></span>
+                    <span id="hud-pct-cyan" class="text-cyan-300 text-xs sm:text-sm">0.0%</span>
                 </div>
 
                 <!-- 残り時間 -->
@@ -531,17 +537,17 @@
                     <span id="hud-timer" class="text-base sm:text-xl font-black tracking-wider text-white leading-none">90</span>
                 </div>
 
-                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-rose-500/50">
-                    <span id="hud-pct-magenta" class="text-rose-400 text-xs sm:text-sm">0.0%</span>
-                    <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#e11d48]"></span>
+                <div class="flex items-center gap-1 bg-slate-950/65 px-2 py-0.5 rounded-full border border-pink-500/60">
+                    <span id="hud-pct-magenta" class="text-pink-400 text-xs sm:text-sm">0.0%</span>
+                    <span class="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_6px_#ff2e93]"></span>
                 </div>
             </div>
 
             <!-- 塗り率バー（極細） -->
             <div class="w-full h-1.5 sm:h-2 bg-slate-950/75 rounded-full overflow-hidden border border-slate-700/70 flex p-[1px]">
-                <div id="bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-cyan" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 rounded-l-full transition-all duration-300" style="width: 0%"></div>
                 <div class="flex-1"></div>
-                <div id="bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-magenta" class="h-full bg-gradient-to-l from-pink-600 to-fuchsia-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
 
@@ -944,19 +950,19 @@
             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
                 <div class="flex justify-between items-end mb-2">
                     <div class="text-left">
-                        <span class="text-xs font-bold text-cyan-300 block">GOLD SAND</span>
+                        <span class="text-xs font-bold text-cyan-300 block">CYAN SAND</span>
                         <span id="res-pct-cyan" class="text-3xl font-black text-cyan-400">0.0%</span>
                     </div>
                     <span class="text-xs font-bold text-slate-500 pb-1">VS</span>
                     <div class="text-right">
-                        <span class="text-xs font-bold text-pink-300 block">CRIMSON SAND</span>
+                        <span class="text-xs font-bold text-pink-300 block">MAGENTA SAND</span>
                         <span id="res-pct-magenta" class="text-3xl font-black text-pink-400">0.0%</span>
                     </div>
                 </div>
                 <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden flex p-0.5">
-                    <div id="res-bar-cyan" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-l-full" style="width: 50%"></div>
+                    <div id="res-bar-cyan" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 rounded-l-full" style="width: 50%"></div>
                     <div class="flex-1"></div>
-                    <div id="res-bar-magenta" class="h-full bg-gradient-to-l from-red-700 to-rose-400 rounded-r-full" style="width: 50%"></div>
+                    <div id="res-bar-magenta" class="h-full bg-gradient-to-l from-pink-600 to-fuchsia-400 rounded-r-full" style="width: 50%"></div>
                 </div>
             </div>
 
@@ -992,25 +998,25 @@
 
         const TEAM_CONFIG = {
             [TEAM_CYAN]: {
-                name: 'GOLD SAND',
-                hex: '#f59e0b',
-                grainLight: '#fde68a',
-                grainDark: '#b45309',
-                colorInt: 0xf59e0b,
-                emissiveInt: 0x92400e,
-                badgeClass: 'bg-amber-400 text-slate-950',
-                barColor: '#f59e0b',
+                name: 'CYAN SAND',
+                hex: '#00e5ff',
+                grainLight: '#a5f3fc',
+                grainDark: '#0891b2',
+                colorInt: 0x00e5ff,
+                emissiveInt: 0x0e7490,
+                badgeClass: 'bg-cyan-400 text-slate-950',
+                barColor: '#00e5ff',
                 spawn: { x: 0, y: 0, z: 17.0, yaw: 0 }
             },
             [TEAM_MAGENTA]: {
-                name: 'CRIMSON SAND',
-                hex: '#e11d48',
-                grainLight: '#fda4af',
-                grainDark: '#881337',
-                colorInt: 0xe11d48,
-                emissiveInt: 0x881337,
-                badgeClass: 'bg-rose-600 text-white',
-                barColor: '#e11d48',
+                name: 'MAGENTA SAND',
+                hex: '#ff2e93',
+                grainLight: '#fbcfe8',
+                grainDark: '#9d174d',
+                colorInt: 0xff2e93,
+                emissiveInt: 0x9d174d,
+                badgeClass: 'bg-pink-500 text-white',
+                barColor: '#ff2e93',
                 spawn: { x: 0, y: 0, z: -17.0, yaw: Math.PI }
             }
         };
@@ -1123,6 +1129,7 @@
         }
 
         const userSettings = {
+            playerName: 'ヨーギラス',
             sensitivity: 1.0,
             invertY: false,
             rmbAction: 'bomb',          // 'bomb' | 'submerge'
@@ -1150,6 +1157,7 @@
                 const raw = localStorage.getItem('splatduel3d_settings_v3');
                 if (raw) {
                     const parsed = JSON.parse(raw);
+                    if (typeof parsed.playerName === 'string' && parsed.playerName.trim()) userSettings.playerName = parsed.playerName.trim().slice(0, 10);
                     if (typeof parsed.sensitivity === 'number') userSettings.sensitivity = Math.max(0.2, Math.min(3.0, parsed.sensitivity));
                     if (typeof parsed.invertY === 'boolean') userSettings.invertY = parsed.invertY;
                     if (parsed.rmbAction === 'bomb' || parsed.rmbAction === 'submerge') userSettings.rmbAction = parsed.rmbAction;
@@ -1502,6 +1510,7 @@
             hp: 100,
             ink: 100,
             isDead: false,
+            lastAttacker: null,
             respawnTimer: 0,
             fireCooldown: 0,
             // ローラー専用状態
@@ -1569,12 +1578,13 @@
             Object.keys(remotePlayers).forEach(k => delete remotePlayers[k]);
         }
 
-        function ensureRemotePlayer(pid, team, weapon, slotIndex = 1) {
+        function ensureRemotePlayer(pid, team, weapon, slotIndex = 1, name = 'プレイヤー') {
             if (remotePlayers[pid]) {
                 const rp = remotePlayers[pid];
                 rp.team = team;
                 rp.weapon = WEAPONS[weapon] ? weapon : 'shooter';
                 rp.slotIndex = slotIndex;
+                rp.name = name || rp.name || 'プレイヤー';
                 updateModelTeamColor(rp.model, team);
                 setPlayerModelWeapon(rp.model, rp.weapon);
                 rp.laserLine.material.color.setHex(TEAM_CONFIG[team].colorInt);
@@ -1597,6 +1607,7 @@
                 team,
                 weapon: wep,
                 slotIndex,
+                name: name || 'プレイヤー',
                 pos: new THREE.Vector3(sp.x, sp.y, sp.z),
                 targetPos: new THREE.Vector3(sp.x, sp.y, sp.z),
                 yaw: sp.yaw,
@@ -1620,7 +1631,7 @@
             return Object.values(remotePlayers).filter(rp => rp.active && !rp.isDead && rp.team !== gameState.myTeam);
         }
 
-        // PeerJS管理（1on1 & 2vs2ホスト中継対応）
+        // PeerJS管理（1vs1 & 2vs2ホスト中継対応）
         let peer = null;
         let conn = null;            // Guest側: ホストへの接続
         let guestConns = {};        // Host側: pid -> DataConnection
@@ -1767,10 +1778,10 @@
                 m.position.set(x, 0.03, z);
                 pScene.add(m);
             };
-            addSplat(-3.2, 4.8, 3.2, 0xfacc15);
-            addSplat(-5.4, 2.8, 2.1, 0xf59e0b);
-            addSplat(4.0, -3.5, 3.4, 0xf43f5e);
-            addSplat(5.6, -1.2, 1.9, 0xe11d48);
+            addSplat(-3.2, 4.8, 3.2, 0x00e5ff);
+            addSplat(-5.4, 2.8, 2.1, 0x06b6d4);
+            addSplat(4.0, -3.5, 3.4, 0xff2e93);
+            addSplat(5.6, -1.2, 1.9, 0xec4899);
 
             const centerBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 5.2), new THREE.MeshLambertMaterial({ color: 0x334155 }));
             centerBase.position.set(0, 0.55, 0);
@@ -1893,7 +1904,7 @@
 
             const dustMeshes = [];
             for (let i = 0; i < 24; i++) {
-                const dm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfbbf24 : 0xf43f5e }));
+                const dm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00e5ff : 0xff2e93 }));
                 dm.position.set((Math.random() - 0.5) * 18, Math.random() * 6 + 0.5, (Math.random() - 0.5) * 18);
                 pScene.add(dm);
                 dustMeshes.push({ mesh: dm, speed: 0.4 + Math.random() * 0.7, baseY: dm.position.y });
@@ -2220,6 +2231,9 @@
             modelObj.tankFill.material.emissive.setHex(cfg.colorInt);
             modelObj.squidMat.color.setHex(cfg.colorInt);
             modelObj.squidMat.emissive.setHex(cfg.colorInt);
+            if (modelObj.larv && modelObj.larv.outlineMat) {
+                modelObj.larv.outlineMat.color.setHex(cfg.colorInt);
+            }
         }
 
         function initPlayersAndHelpers() {
@@ -2364,7 +2378,7 @@
                 origin, velocity, team, isLocal,
                 gravity = 22.0, damage = 34, paintRadius = 1.42,
                 maxLife = 1.8, isBlaster = false, blastRadius = 3.2,
-                trailPaintDist = 0, trailPaintRadius = 0.7
+                trailPaintDist = 0, trailPaintRadius = 0.7, ownerName = null
             } = opts;
 
             const cfg = TEAM_CONFIG[team];
@@ -2418,6 +2432,7 @@
                 blastRadius,
                 trailPaintDist,
                 trailPaintRadius,
+                ownerName,
                 trailAccum: 0
             });
         }
@@ -3199,7 +3214,14 @@
             const isLethalHint = dmg >= 100;
             triggerHitMarker(isLethalHint);
             spawnParticles(hitPoint, gameState.myTeam, 10, 1.1);
-            sendNetData({ type: 'hit', dmg, targetId });
+            sendNetData({
+                type: 'hit',
+                dmg,
+                targetId,
+                killerId: gameState.myPlayerId,
+                killerName: getMyPlayerName(),
+                killerTeam: gameState.myTeam
+            });
         }
 
         // ==================== サブウェポン「サンドボム」実装 ====================
@@ -3293,7 +3315,7 @@
         /**
          * 三角錐（四面体＋ネオンフレーム）の3Dサンドボムを生成
          */
-        function spawnSplatBomb(origin, velocity, team, isOwner) {
+        function spawnSplatBomb(origin, velocity, team, isOwner, ownerName = null) {
             const cfg = TEAM_CONFIG[team];
             const group = new THREE.Group();
 
@@ -3336,6 +3358,7 @@
                 vel: velocity.clone(),
                 team,
                 isOwner,
+                ownerName,
                 grounded: false,
                 fuseTimer: 0,       // 接地してから1.0秒カウント
                 tickStage: 0,
@@ -3488,7 +3511,7 @@
                 const dist = center.distanceTo(myCenter);
                 if (dist <= 4.8 && hasLineOfSight(center, myCenter)) {
                     const dmg = dist <= 2.6 ? 180 : 40; // 近距離180即死、外周40ダメージ
-                    applyDamageToLocal(dmg);
+                    applyDamageToLocal(dmg, bm.ownerName || 'BOT(ボム)', bm.team);
                 }
             }
 
@@ -3560,6 +3583,13 @@
                 paintRadialSplash(pos, 2.35, b.team, b.isLocal && !gameState.isSolo);
             }
 
+            // ソロBOTのロックブラスト爆風による自機被弾判定
+            if (gameState.isSolo && !b.isLocal && b.team === gameState.enemyTeam && !localPlayer.isDead) {
+                const myC = localPlayer.pos.clone().add(new THREE.Vector3(0, 0.88, 0));
+                if (pos.distanceTo(myC) <= b.blastRadius && hasLineOfSight(pos, myC)) {
+                    applyDamageToLocal(42, b.ownerName || 'BOT(ロック)', b.team);
+                }
+            }
             // 自分が撃ったブラスターの周囲爆風（55ダメージ）
             if (b.isLocal) {
                 if (!gameState.isSolo) {
@@ -3645,9 +3675,10 @@
                 } else if (gameState.isSolo && b.team === gameState.enemyTeam && !localPlayer.isDead) {
                     // ソロBOTが撃った弾の対自機ヒット
                     const myC = localPlayer.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
-                    if (nextPos.distanceTo(myC) <= 0.8) {
-                        applyDamageToLocal(b.damage);
+                    if (nextPos.distanceTo(myC) <= (b.isBlaster ? 0.95 : 0.82)) {
+                        applyDamageToLocal(b.damage, b.ownerName || 'BOT', b.team);
                         spawnParticles(nextPos, b.team, 6);
+                        if (b.isBlaster) detonateBlasterAirburst(b, nextPos);
                         hit = true;
                     }
                 }
@@ -3768,25 +3799,41 @@
             }
         }
 
-        // ==================== ソロ練習用 AI ダミーBOT（移動・射撃・ボム・リスポーン） ====================
+        // ==================== ソロ練習用 AI ダミーBOT（3体それぞれ別のメイン技＋控えめボム） ====================
         function clearDummyBots() {
-            dummyBots.forEach(b => scene.remove(b.model.root));
+            dummyBots.forEach(b => {
+                scene.remove(b.model.root);
+                if (b.laserLine) scene.remove(b.laserLine);
+            });
             dummyBots = [];
         }
 
         function spawnDummyBots() {
             clearDummyBots();
             const botDefs = [
-                { x: 0, y: 1.6, z: 0, patrolX: 2.2, wep: 'charger' },
-                { x: -12.5, y: 2.6, z: 0, patrolX: 1.2, wep: 'shooter' },
-                { x: 12.5, y: 2.6, z: 0, patrolX: -1.2, wep: 'blaster' }
+                { x: 0, y: 1.6, z: 0, patrolX: 2.2, wep: 'charger', name: 'BOT(なげつける)' },
+                { x: -12.5, y: 2.6, z: 0, patrolX: 1.6, wep: 'shooter', name: 'BOT(マッド)' },
+                { x: 12.5, y: 2.6, z: 0, patrolX: -1.6, wep: 'blaster', name: 'BOT(ロック)' }
             ];
             botDefs.forEach((def, idx) => {
                 const mdl = buildPlayerModel(gameState.enemyTeam);
                 setPlayerModelWeapon(mdl, def.wep);
                 mdl.root.position.set(def.x, def.y, def.z);
+
+                let laserLine = null;
+                if (def.wep === 'charger') {
+                    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -10)]);
+                    const mat = new THREE.LineBasicMaterial({ color: TEAM_CONFIG[gameState.enemyTeam].colorInt, transparent: true, opacity: 0.72 });
+                    laserLine = new THREE.Line(geo, mat);
+                    laserLine.visible = false;
+                    laserLine.frustumCulled = false;
+                    scene.add(laserLine);
+                }
+
                 dummyBots.push({
                     model: mdl,
+                    laserLine,
+                    name: def.name,
                     pos: new THREE.Vector3(def.x, def.y, def.z),
                     baseX: def.x,
                     baseY: def.y,
@@ -3797,8 +3844,15 @@
                     hp: 100,
                     isDead: false,
                     respawnTimer: 0,
-                    shootTimer: 1.2 + idx * 0.6,
-                    bombTimer: 5.5 + idx * 2.2
+                    // 技別タイマー
+                    shootTimer: 1.2 + idx * 0.5,
+                    burstLeft: 0,
+                    burstTick: 0,
+                    chargeAmount: 0,
+                    isCharging: false,
+                    blastCd: 0,
+                    // サブのボムはほどほど（18〜26秒間隔）
+                    bombTimer: 14.0 + idx * 5.0
                 });
             });
         }
@@ -3813,12 +3867,17 @@
             if (willKill) {
                 bot.isDead = true;
                 bot.respawnTimer = 3.2;
+                bot.isCharging = false;
+                bot.chargeAmount = 0;
+                bot.burstLeft = 0;
                 bot.model.root.visible = false;
+                if (bot.laserLine) bot.laserLine.visible = false;
                 gameState.kills++;
                 SoundFX.playBombExplode();
-                spawnExplosionSphere(bot.pos.clone().add(new THREE.Vector3(0, 0.9, 0)), 2.5, gameState.myTeam, 0.24);
-                paintRadialSplash(bot.pos.clone().add(new THREE.Vector3(0, 0.9, 0)), 2.8, gameState.myTeam, false);
-                showToast(`💥 ダミーBOT（${WEAPONS[bot.wep].shortName}）を撃破！`, 'kill');
+                const center = bot.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
+                spawnVanishEffect(center, gameState.myTeam);
+                paintRadialSplash(center, 2.8, gameState.myTeam, false);
+                addKillFeed(getMyPlayerName(), gameState.myTeam, bot.name, gameState.enemyTeam);
             }
         }
 
@@ -3829,6 +3888,7 @@
             dummyBots.forEach(bot => {
                 if (!gameState.soloBotsEnabled) {
                     bot.model.root.visible = false;
+                    if (bot.laserLine) bot.laserLine.visible = false;
                     return;
                 }
 
@@ -3844,48 +3904,154 @@
                 }
 
                 bot.model.root.visible = true;
-                bot.pos.x = bot.baseX + Math.sin(elapsed * 1.25 + bot.phase) * bot.patrolX;
+                bot.pos.x = bot.baseX + Math.sin(elapsed * 1.15 + bot.phase) * bot.patrolX;
                 const dx = localPlayer.pos.x - bot.pos.x;
                 const dz = localPlayer.pos.z - bot.pos.z;
                 const yawToPlayer = Math.atan2(-dx, -dz);
                 bot.model.root.position.copy(bot.pos);
                 bot.model.root.rotation.y = yawToPlayer;
-                if (bot.model.larv) window.LarvitarModel.updateInstance(bot.model.larv, dt, elapsed, false);
+                if (bot.blastCd > 0) bot.blastCd -= dt;
 
-                // AIインク射撃（床を敵色に塗り返してくる）
-                bot.shootTimer -= dt;
-                if (bot.shootTimer <= 0) {
-                    bot.shootTimer = 1.4 + Math.random() * 0.9;
-                    const origin = bot.pos.clone().add(new THREE.Vector3(0, 1.15, 0));
-                    const toP = localPlayer.pos.clone().sub(bot.pos);
-                    toP.y = 0;
-                    if (toP.length() > 0.1) toP.normalize();
-                    const vel = new THREE.Vector3(
-                        toP.x * 16 + (Math.random() - 0.5) * 4,
-                        4.2 + Math.random() * 2.5,
-                        toP.z * 16 + (Math.random() - 0.5) * 4
-                    );
-                    spawnInkBullet({
-                        origin,
-                        velocity: vel,
-                        team: gameState.enemyTeam,
-                        isLocal: false,
-                        damage: 24,
-                        paintRadius: 1.4
+                const myCenter = localPlayer.pos.clone().add(new THREE.Vector3(0, 0.85, 0));
+                const botDist = bot.pos.distanceTo(localPlayer.pos);
+
+                // ① マッドショットBOT：4連射バースト攻撃
+                if (bot.wep === 'shooter') {
+                    bot.shootTimer -= dt;
+                    if (bot.shootTimer <= 0 && bot.burstLeft <= 0) {
+                        bot.burstLeft = 4;
+                        bot.burstTick = 0;
+                        bot.shootTimer = 1.9 + Math.random() * 0.7;
+                    }
+                    if (bot.burstLeft > 0) {
+                        bot.burstTick -= dt;
+                        if (bot.burstTick <= 0) {
+                            bot.burstLeft--;
+                            bot.burstTick = 0.13;
+                            const origin = bot.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
+                            const dir = myCenter.clone().sub(origin).normalize();
+                            dir.x += (Math.random() - 0.5) * 0.12;
+                            dir.y += 0.12 + (Math.random() - 0.5) * 0.05;
+                            dir.z += (Math.random() - 0.5) * 0.12;
+                            dir.normalize();
+                            spawnInkBullet({
+                                origin,
+                                velocity: dir.multiplyScalar(22.0),
+                                team: gameState.enemyTeam,
+                                isLocal: false,
+                                damage: 20,
+                                paintRadius: 1.35,
+                                maxLife: 0.42,
+                                trailPaintDist: 2.8,
+                                trailPaintRadius: 0.75,
+                                ownerName: bot.name
+                            });
+                        }
+                    }
+                }
+                // ② なげつけるBOT：レーザーサイトで溜めて直線ビーム狙撃！
+                else if (bot.wep === 'charger') {
+                    if (!bot.isCharging) {
+                        bot.shootTimer -= dt;
+                        if (bot.laserLine) bot.laserLine.visible = false;
+                        if (bot.shootTimer <= 0 && botDist < 24.0) {
+                            bot.isCharging = true;
+                            bot.chargeAmount = 0;
+                        }
+                    } else {
+                        bot.chargeAmount = Math.min(1.0, bot.chargeAmount + dt / 1.25);
+                        const origin = bot.pos.clone().add(new THREE.Vector3(0, 1.0, 0));
+                        const dir = myCenter.clone().sub(origin).normalize();
+                        const maxRange = 17.5;
+                        const endPt = computeBeamEnd(origin, dir, maxRange);
+                        if (bot.laserLine) {
+                            const posAttr = bot.laserLine.geometry.attributes.position;
+                            posAttr.setXYZ(0, origin.x, origin.y, origin.z);
+                            posAttr.setXYZ(1, endPt.x, endPt.y, endPt.z);
+                            posAttr.needsUpdate = true;
+                            bot.laserLine.visible = true;
+                        }
+                        if (bot.chargeAmount >= 1.0) {
+                            bot.isCharging = false;
+                            bot.chargeAmount = 0;
+                            bot.shootTimer = 2.4 + Math.random() * 0.9;
+                            if (bot.laserLine) bot.laserLine.visible = false;
+                            if (bot.model.larv) bot.model.larv.smackThrowTimer = 0.45;
+                            SoundFX.playChargerFire(0.9);
+                            spawnBeamEffect(origin, endPt, gameState.enemyTeam);
+                            // 直線塗り＆自機への命中判定
+                            const seg = endPt.clone().sub(origin);
+                            const len = seg.length();
+                            for (let d = 1.5; d <= len; d += 1.8) {
+                                dropInkUnderPoint(origin.clone().addScaledVector(dir, d).add(new THREE.Vector3(0, 0.5, 0)), 0.9, gameState.enemyTeam, false);
+                            }
+                            if (!localPlayer.isDead && len > 0.1) {
+                                const toP = myCenter.clone().sub(origin);
+                                const proj = toP.dot(dir);
+                                if (proj > 0 && proj <= len + 0.5) {
+                                    const closest = origin.clone().addScaledVector(dir, Math.min(len, proj));
+                                    if (closest.distanceTo(myCenter) <= 0.85) {
+                                        applyDamageToLocal(55, bot.name, gameState.enemyTeam);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // ③ ロックブラストBOT：頭上の赤熱大岩を投げて空中大爆発！
+                else if (bot.wep === 'blaster') {
+                    bot.shootTimer -= dt;
+                    if (bot.shootTimer <= 0 && botDist < 19.0) {
+                        bot.shootTimer = 2.3 + Math.random() * 0.8;
+                        bot.blastCd = 0.9;
+                        if (bot.model.larv) bot.model.larv.blastThrowTimer = 0.44;
+                        const origin = bot.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
+                        const dir = myCenter.clone().sub(origin).normalize();
+                        dir.x += (Math.random() - 0.5) * 0.08;
+                        dir.y += 0.04;
+                        dir.z += (Math.random() - 0.5) * 0.08;
+                        dir.normalize();
+                        SoundFX.playShoot();
+                        spawnInkBullet({
+                            origin,
+                            velocity: dir.multiplyScalar(21.0),
+                            team: gameState.enemyTeam,
+                            isLocal: false,
+                            gravity: 3.2,
+                            damage: 55,
+                            paintRadius: 2.3,
+                            maxLife: 0.34,
+                            isBlaster: true,
+                            blastRadius: 3.0,
+                            trailPaintDist: 2.2,
+                            trailPaintRadius: 1.0,
+                            ownerName: bot.name
+                        });
+                    }
+                }
+
+                // ヨーギラスの技モーション反映
+                if (bot.model.larv) {
+                    window.LarvitarModel.updateInstance(bot.model.larv, dt, elapsed, false, {
+                        weapon: bot.wep,
+                        isFiringMud: (bot.wep === 'shooter' && bot.burstLeft > 0),
+                        chargeAmount: bot.chargeAmount,
+                        blastCooldown: bot.blastCd,
+                        hasBlastInk: true
                     });
                 }
 
-                // AIサンドボム投擲（ときどきボムを投げてくる）
+                // サブのサンドボムはほどほどに（18〜28秒おき）
                 bot.bombTimer -= dt;
                 if (bot.bombTimer <= 0) {
-                    bot.bombTimer = 7.5 + Math.random() * 3.5;
+                    bot.bombTimer = 18.0 + Math.random() * 10.0;
                     const origin = bot.pos.clone().add(new THREE.Vector3(0, 1.3, 0));
                     const toP = localPlayer.pos.clone().sub(bot.pos);
-                    const dist = Math.min(16, toP.length());
+                    const dist = Math.min(15, toP.length());
                     toP.y = 0;
                     if (toP.length() > 0.1) toP.normalize();
                     const vel = toP.multiplyScalar(dist * 0.85).add(new THREE.Vector3(0, 6.2, 0));
-                    spawnSplatBomb(origin, vel, gameState.enemyTeam, false);
+                    spawnSplatBomb(origin, vel, gameState.enemyTeam, false, bot.name);
                 }
             });
         }
@@ -3898,9 +4064,16 @@
             return (dx * dx + dz * dz) <= (2.35 * 2.35) && Math.abs(pos.y - sp.y) < 2.2;
         }
 
-        function applyDamageToLocal(dmg) {
+        function applyDamageToLocal(dmg, attackerName = null, attackerTeam = null, attackerId = null) {
             if (localPlayer.isDead || gameState.mode !== 'playing') return;
             if (isInMySpawnCircle(localPlayer.pos)) return; // リスポーンサークル内は無敵
+            if (attackerName) {
+                localPlayer.lastAttacker = {
+                    id: attackerId,
+                    name: attackerName,
+                    team: attackerTeam || gameState.enemyTeam
+                };
+            }
             localPlayer.hp = Math.max(0, localPlayer.hp - dmg);
 
             const vig = document.getElementById('damage-vignette');
@@ -3913,26 +4086,43 @@
                 localPlayer.isSubmerged = false;
                 localPlayer.isCharging = false;
                 localPlayer.chargeAmount = 0;
+                localPlayer.chargeKeepTimer = 0;
                 localPlayer.isRolling = false;
                 localPlayer.isAimingBomb = false;
                 localPlayer.bombArcLine.visible = false;
                 localPlayer.laserLine.visible = false;
                 gameState.deaths++;
 
+                const kInfo = localPlayer.lastAttacker || { id: null, name: '相手', team: gameState.enemyTeam };
                 SoundFX.playBombExplode();
                 const center = localPlayer.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
-                spawnExplosionSphere(center, 2.4, gameState.enemyTeam, 0.25);
-                spawnParticles(center, gameState.enemyTeam, 20, 1.3);
-                paintRadialSplash(center, 2.6, gameState.enemyTeam, !gameState.isSolo);
+                spawnVanishEffect(center, kInfo.team);
+                paintRadialSplash(center, 2.6, kInfo.team, !gameState.isSolo);
+                addKillFeed(kInfo.name, kInfo.team, getMyPlayerName(), gameState.myTeam);
 
                 document.getElementById('respawn-banner').classList.remove('hidden');
-                sendNetData({ type: 'dead', state: true });
+                sendNetData({
+                    type: 'dead',
+                    state: true,
+                    killerId: kInfo.id,
+                    killerName: kInfo.name,
+                    killerTeam: kInfo.team,
+                    victimName: getMyPlayerName(),
+                    victimTeam: gameState.myTeam
+                });
             }
         }
 
         function checkStandingInk(dt) {
             let directMyInk = false;
             localPlayer.onEnemyInk = false;
+
+            // リスポーンサークル内は常に自陣インク扱い（潜伏で高速インク回復可能）
+            if (isInMySpawnCircle(localPlayer.pos)) {
+                localPlayer.myInkGraceTimer = 0.12;
+                localPlayer.onMyInk = true;
+                return;
+            }
 
             const origin = localPlayer.pos.clone().add(new THREE.Vector3(0, 0.5, 0));
             const floorMeshes = paintSurfaces.filter(s => s.isFloor && s.mesh).map(s => s.mesh);
@@ -4348,7 +4538,7 @@
             }
         }
 
-        // ==================== 全リモートプレイヤー同期（1on1 & 2vs2対応） ====================
+        // ==================== 全リモートプレイヤー同期（1vs1 & 2vs2対応） ====================
         function updateRemotePlayer(dt) {
             if (gameState.isSolo) return;
             const elapsed = clock.getElapsedTime();
@@ -4488,6 +4678,7 @@
             document.getElementById('result-overlay').classList.add('hidden');
             document.getElementById('settings-modal').classList.add('hidden');
             document.getElementById('respawn-banner').classList.add('hidden');
+            const kf = document.getElementById('killfeed-container'); if (kf) kf.innerHTML = '';
             document.getElementById('hud-overlay').classList.remove('hidden');
 
             resetTouchControllerStates();
@@ -4707,12 +4898,12 @@
                 clearRemotePlayers();
                 Object.values(roster).forEach(p => {
                     if (p.id !== gameState.myPlayerId) {
-                        ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex);
+                        ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex, p.name);
                     }
                 });
                 setMatchStatusUI(false);
                 resetAndStartMatch(me.team, false);
-                showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1on1'} バトル開始！`, 'success');
+                showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1vs1'} バトル開始！`, 'success');
             }
             else if (data.type === 'lobby') {
                 const count = data.count || 1;
@@ -4771,21 +4962,24 @@
             }
             else if (data.type === 'hit') {
                 if (!data.targetId || data.targetId === gameState.myPlayerId) {
-                    applyDamageToLocal(data.dmg || 34);
+                    const kName = data.killerName || (rp ? rp.name : '相手');
+                    const kTeam = data.killerTeam || (rp ? rp.team : gameState.enemyTeam);
+                    applyDamageToLocal(data.dmg || 34, kName, kTeam, data.killerId || data.from);
                 }
             }
             else if (data.type === 'dead' && rp) {
                 rp.isDead = !!data.state;
                 if (rp.isDead) {
-                    if (rp.team !== gameState.myTeam) {
+                    const burstTeam = data.killerTeam || (rp.team === TEAM_CYAN ? TEAM_MAGENTA : TEAM_CYAN);
+                    const kName = data.killerName || 'プレイヤー';
+                    const vName = data.victimName || rp.name || 'プレイヤー';
+                    if (data.killerId === gameState.myPlayerId || (!data.killerId && rp.team !== gameState.myTeam)) {
                         gameState.kills++;
-                        showToast('💥 相手プレイヤーを撃破！', 'kill');
                     }
                     SoundFX.playBombExplode();
                     const c = rp.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
-                    const burstTeam = rp.team === TEAM_CYAN ? TEAM_MAGENTA : TEAM_CYAN;
-                    spawnExplosionSphere(c, 2.4, burstTeam, 0.25);
-                    spawnParticles(c, burstTeam, 18, 1.3);
+                    spawnVanishEffect(c, burstTeam);
+                    addKillFeed(kName, burstTeam, vName, rp.team);
                 } else {
                     const rsp = getSpawnPosForSlot(rp.team, rp.slotIndex);
                     rp.pos.set(rsp.x, rsp.y, rsp.z);
@@ -4813,7 +5007,7 @@
             clearRemotePlayers();
             Object.values(lobbyRoster).forEach(p => {
                 if (p.id !== gameState.myPlayerId) {
-                    ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex);
+                    ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex, p.name);
                 }
             });
             Object.keys(guestConns).forEach(gid => {
@@ -4831,7 +5025,7 @@
             });
             setMatchStatusUI(false);
             resetAndStartMatch(TEAM_CYAN, false);
-            showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1on1'} バトル開始！`, 'success');
+            showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1vs1'} バトル開始！`, 'success');
         }
 
         function setupHostGuestConnection(incomingConn) {
@@ -4860,7 +5054,8 @@
                         id: pid,
                         team,
                         wep: WEAPONS[data.wep] ? data.wep : 'shooter',
-                        slotIndex
+                        slotIndex,
+                        name: (typeof data.name === 'string' && data.name.trim()) ? data.name.trim().slice(0, 10) : `Player${slotIndex + 1}`
                     };
                     const cnt = Object.keys(lobbyRoster).length;
                     if (cnt >= maxPlayers) {
@@ -4915,7 +5110,7 @@
         function setupGuestConnection(connection) {
             conn = connection;
             conn.on('open', () => {
-                try { conn.send({ type: 'hello', wep: gameState.selectedWeapon }); } catch (e) {}
+                try { conn.send({ type: 'hello', wep: gameState.selectedWeapon, name: getMyPlayerName() }); } catch (e) {}
             });
             conn.on('data', (data) => handleIncomingGameData(data));
             conn.on('close', () => {
@@ -4935,7 +5130,7 @@
             gameState.myPlayerId = 'p0';
             gameState.mySlotIndex = 0;
             lobbyRoster = {
-                p0: { id: 'p0', team: TEAM_CYAN, wep: gameState.selectedWeapon, slotIndex: 0 }
+                p0: { id: 'p0', team: TEAM_CYAN, wep: gameState.selectedWeapon, slotIndex: 0, name: getMyPlayerName() }
             };
             const roomId = getSanitizedRoomId();
             const code = document.getElementById('room-code-input').value;
@@ -5756,7 +5951,74 @@
             }
         }
 
+        function getMyPlayerName() {
+            const inp = document.getElementById('player-name-input');
+            const raw = inp ? inp.value.trim() : userSettings.playerName;
+            return (raw && raw.length > 0 ? raw : 'ヨーギラス').slice(0, 10);
+        }
+
+        function addKillFeed(killerName, killerTeam, victimName, victimTeam) {
+            const container = document.getElementById('killfeed-container');
+            if (!container) return;
+            const kColor = killerTeam === TEAM_CYAN ? 'text-cyan-300' : 'text-pink-400';
+            const vColor = victimTeam === TEAM_CYAN ? 'text-cyan-300' : 'text-pink-400';
+            const el = document.createElement('div');
+            el.className = 'px-2.5 py-1 rounded-xl bg-slate-950/80 border border-white/20 text-[11px] sm:text-xs font-black shadow-lg backdrop-blur-sm animate-pop flex items-center gap-1.5';
+            const kSpan = document.createElement('span');
+            kSpan.className = kColor;
+            kSpan.textContent = killerName || 'プレイヤー';
+            const arrow = document.createElement('span');
+            arrow.className = 'text-amber-300';
+            arrow.textContent = '→';
+            const vSpan = document.createElement('span');
+            vSpan.className = vColor;
+            vSpan.textContent = victimName || 'プレイヤー';
+            el.append(kSpan, arrow, vSpan);
+            container.appendChild(el);
+            while (container.children.length > 5) {
+                container.removeChild(container.firstChild);
+            }
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.35s';
+                setTimeout(() => el.remove(), 360);
+            }, 4500);
+        }
+
+        function spawnVanishEffect(center, team) {
+            const cfg = TEAM_CONFIG[team] || TEAM_CONFIG[TEAM_CYAN];
+            // 1. 白熱コアフラッシュ球
+            const flash = new THREE.Mesh(
+                new THREE.SphereGeometry(0.55, 16, 12),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, depthWrite: false })
+            );
+            flash.position.copy(center);
+            scene.add(flash);
+            effects.push({ type: 'sphere', mesh: flash, maxRadius: 2.6, elapsed: 0, duration: 0.24 });
+
+            // 2. チームカラー膨張スプラット球
+            spawnExplosionSphere(center, 3.0, team, 0.34);
+
+            // 3. 交差衝撃波リング2枚
+            spawnShockwaveRing(center, 3.2, team, 0.38);
+
+            // 4. 上空へ抜ける消滅光の柱
+            const pillar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.28, 0.65, 5.2, 12, 1, true),
+                new THREE.MeshBasicMaterial({ color: cfg.colorInt, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false })
+            );
+            pillar.position.set(center.x, center.y + 2.2, center.z);
+            scene.add(pillar);
+            effects.push({ type: 'fadeMesh', mesh: pillar, elapsed: 0, duration: 0.42 });
+
+            // 5. 大量の砂飛沫＆スパーク
+            spawnParticles(center, team, 26, 1.65);
+            spawnRichDebris(center, 14, 4.2, 3.6, 'spark', 1.15);
+        }
+
         function syncSettingsUIToState() {
+            const nameInp = document.getElementById('player-name-input');
+            if (nameInp) nameInp.value = userSettings.playerName;
             document.getElementById('slider-sens').value = userSettings.sensitivity.toFixed(2);
             document.getElementById('label-sens-val').textContent = userSettings.sensitivity.toFixed(2) + 'x';
             document.getElementById('toggle-invert-y').checked = userSettings.invertY;
@@ -6040,6 +6302,11 @@
             });
 
             // マッチング・ソロ練習・リザルトボタン（スマホの場合、タップ操作のタイミングでジャイロ許可も自動要求）
+            document.getElementById('player-name-input')?.addEventListener('input', (e) => {
+                userSettings.playerName = (e.target.value || '').trim().slice(0, 10) || 'ヨーギラス';
+                saveUserSettings();
+            });
+
             document.getElementById('btn-host').addEventListener('click', () => {
                 if (isTouchCapableDevice() && userSettings.gyroEnabled && !gyroState.permissionGranted) {
                     requestAndEnableGyro(false);
@@ -6064,7 +6331,7 @@
                 } else {
                     b1.className = 'pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold';
                     b2.className = 'pixel-btn px-2.5 py-1 bg-[#334155] text-slate-200 text-[10px] lg:text-xs font-bold';
-                    if (badge) badge.textContent = '1on1';
+                    if (badge) badge.textContent = '1vs1';
                 }
             };
             document.getElementById('btn-mode-1v1')?.addEventListener('click', () => setOnlineMatchMode('1v1'));

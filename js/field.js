@@ -70,6 +70,53 @@
             return tex;
         }
 
+        function fillSpawnCirclesOnMainFloor(surface) {
+            if (!surface || surface.style !== 'mainFloor') return;
+            const radiusWorld = 2.45;
+            [TEAM_CYAN, TEAM_MAGENTA].forEach(team => {
+                const cfg = TEAM_CONFIG[team];
+                const u = (cfg.spawn.x + ARENA_W / 2) / ARENA_W;
+                const v = 1 - (cfg.spawn.z + ARENA_D / 2) / ARENA_D;
+                const cw = surface.canvas.width;
+                const ch = surface.canvas.height;
+                const cx = u * cw;
+                const cy = (1 - v) * ch;
+                const rx = (radiusWorld / surface.width) * cw;
+                const ry = (radiusWorld / surface.height) * ch;
+                const ctx = surface.ctx;
+                ctx.save();
+                ctx.fillStyle = cfg.hex;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = cfg.grainLight || '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                const gc = surface.gridCols;
+                const gr = surface.gridRows;
+                const gu = u * gc;
+                const gv = (1 - v) * gr;
+                const grx = (radiusWorld / surface.width) * gc;
+                const gry = (radiusWorld / surface.height) * gr;
+                const c0 = Math.max(0, Math.floor(gu - grx));
+                const c1 = Math.min(gc - 1, Math.ceil(gu + grx));
+                const r0 = Math.max(0, Math.floor(gv - gry));
+                const r1 = Math.min(gr - 1, Math.ceil(gv + gry));
+                for (let r = r0; r <= r1; r++) {
+                    for (let c = c0; c <= c1; c++) {
+                        const dx = (c + 0.5 - gu) / Math.max(0.001, grx);
+                        const dy = (r + 0.5 - gv) / Math.max(0.001, gry);
+                        if (dx * dx + dy * dy <= 1.05) {
+                            surface.grid[r * gc + c] = team;
+                        }
+                    }
+                }
+            });
+            surface.texture.needsUpdate = true;
+        }
+
         function createPaintableSurface(width, height, style = 'deck') {
             const pxPerUnit = style === 'mainFloor' ? 12 : 14;
             const cw = Math.max(64, Math.min(512, Math.round(width * pxPerUnit)));
@@ -115,9 +162,9 @@
                         for (let x = 0; x <= cw; x += sx) { c.moveTo(x, 0); c.lineTo(x, ch); }
                         for (let y = 0; y <= ch; y += sy) { c.moveTo(0, y); c.lineTo(cw, y); }
                         c.stroke();
-                        c.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                        c.fillStyle = 'rgba(0, 229, 255, 0.28)';
                         c.fillRect(cw * 0.1, ch * 0.82, cw * 0.8, 5);
-                        c.fillStyle = 'rgba(225, 29, 72, 0.25)';
+                        c.fillStyle = 'rgba(255, 46, 147, 0.28)';
                         c.fillRect(cw * 0.1, ch * 0.17, cw * 0.8, 5);
                     } else if (style === 'ramp') {
                         c.fillStyle = '#334155';
@@ -154,6 +201,9 @@
                         c.strokeStyle = 'rgba(255,255,255,0.10)';
                         c.lineWidth = 2;
                         c.strokeRect(1, 1, cw - 2, ch - 2);
+                    }
+                    if (style === 'mainFloor') {
+                        fillSpawnCirclesOnMainFloor(this);
                     }
                     this.texture.needsUpdate = true;
                 }
@@ -226,6 +276,9 @@
                         surface.grid[r * gc + c] = team;
                     }
                 }
+            }
+            if (surface.style === 'mainFloor') {
+                fillSpawnCirclesOnMainFloor(surface);
             }
         }
 

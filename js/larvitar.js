@@ -586,9 +586,9 @@
             const pos = bodyOutGeo.attributes.position.array;
             const nrm = bodyOutGeo.attributes.normal.array;
             for (let i = 0; i < pos.length; i += 3) {
-                pos[i]     += nrm[i] * 0.0125;
-                pos[i + 1] += nrm[i + 1] * 0.0125;
-                pos[i + 2] += nrm[i + 2] * 0.0125;
+                pos[i]     += nrm[i] * 0.018;
+                pos[i + 1] += nrm[i + 1] * 0.018;
+                pos[i + 2] += nrm[i + 2] * 0.018;
             }
         }
 
@@ -598,9 +598,9 @@
             const pos = armOutGeo.attributes.position.array;
             const nrm = armOutGeo.attributes.normal.array;
             for (let i = 0; i < pos.length; i += 3) {
-                pos[i]     += nrm[i] * 0.010;
-                pos[i + 1] += nrm[i + 1] * 0.010;
-                pos[i + 2] += nrm[i + 2] * 0.010;
+                pos[i]     += nrm[i] * 0.014;
+                pos[i + 1] += nrm[i + 1] * 0.014;
+                pos[i + 2] += nrm[i + 2] * 0.014;
             }
         }
 
@@ -818,7 +818,7 @@
         spinPivot.add(bodyPivot);
 
         const skinMat      = new THREE.MeshStandardMaterial({ color: 0x9cb870, roughness: 0.65, metalness: 0.02 });
-        const outlineMat   = new THREE.MeshBasicMaterial({ color: 0x182012, side: THREE.BackSide });
+        const outlineMat   = new THREE.MeshBasicMaterial({ color: teamColorInt, side: THREE.BackSide });
         const blackEyeMat  = new THREE.MeshStandardMaterial({ color: 0x111310, roughness: 0.48, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
         const scleraMat    = new THREE.MeshStandardMaterial({ color: 0xfbfcfd, roughness: 0.22, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
         const irisOuterMat = new THREE.MeshStandardMaterial({ color: 0xcf1230, roughness: 0.20, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
@@ -1078,6 +1078,7 @@
             tailAnimItems,
             sandMoundGroup,
             teamMat,
+            outlineMat,
             burrowBlend: 0,
             posePosY: 0,
             posePosZ: 0,
