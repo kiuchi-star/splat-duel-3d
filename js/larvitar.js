@@ -1107,6 +1107,7 @@
         const isFiringMud = !!(opts && opts.isFiringMud);
         const chargeAmount = (opts && typeof opts.chargeAmount === 'number') ? opts.chargeAmount : 0;
         const blastCooldown = (opts && typeof opts.blastCooldown === 'number') ? opts.blastCooldown : 0;
+        const hasBlastInk = (opts && typeof opts.hasBlastInk === 'boolean') ? opts.hasBlastInk : true;
         const isRolling = !!(opts && opts.isRolling);
         const isRollingDry = !!(opts && opts.isRollingDry);
         const rollerSwingProgress = (opts && typeof opts.rollerSwingProgress === 'number') ? opts.rollerSwingProgress : -1;
@@ -1227,7 +1228,7 @@
                         lArmX = lerp(1.48, 0.18, r); lArmY = lerp(-0.10, 0.15, r); lArmZ = lerp(-1.45, -0.36, r);
                         rArmX = lerp(1.48, 0.18, r); rArmY = lerp( 0.10,-0.15, r); rArmZ = lerp( 1.45,  0.36, r);
                     }
-                } else {
+                } else if (hasBlastInk) {
                     // 頭上に特大ゴツゴツ岩を両手で掲げた構え（赤熱マグマ亀裂が脈動）
                     targetActionPitch = -0.08;
                     lArmX = 0.18; lArmY =  0.15; lArmZ = -0.36;
@@ -1242,6 +1243,9 @@
                         );
                         inst.heldRockCrack.material.opacity = 0.78 + 0.22 * Math.sin(elapsed * 12.0);
                     }
+                } else {
+                    // インク不足時は岩を表示せず、通常の待機ポーズにする
+                    inst.heldRockGroup.visible = false;
                 }
             } else if (weapon === 'roller') {
                 // 【アイアンテール（立ち＝横振り / ジャンプ＝縦振り） ＆ ハードローラー（長押し転がり）】
