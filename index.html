@@ -436,10 +436,18 @@
                         <span class="font-pixel-en text-[9px] lg:text-[10px] px-2 py-0.5 bg-[#090712] text-[#4ade80] shrink-0">1P GO!</span>
                     </button>
 
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[9px] lg:text-[11px] text-slate-300 font-bold">オンラインたいせん：</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-mode-1v1" type="button" class="pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold">1on1 (2P)</button>
+                            <button id="btn-mode-2v2" type="button" class="pixel-btn px-2.5 py-1 bg-[#334155] text-slate-200 text-[10px] lg:text-xs font-bold">2vs2 (4P)</button>
+                        </div>
+                    </div>
+
                     <div class="relative flex items-stretch gap-2 lg:gap-2.5">
                         <div class="home-room-box w-28 lg:w-36 shrink-0 pixel-box-dark px-2 py-1 lg:py-1.5 flex flex-col justify-center focus-within:border-[#fbbf24]">
                             <div class="flex items-center justify-between text-[8px] lg:text-[10px] text-slate-300 leading-none mb-0.5">
-                                <span class="text-[#f43f5e] font-bold">2P VS</span>
+                                <span id="match-mode-badge" class="text-[#f43f5e] font-bold">1on1</span>
                                 <label for="room-code-input">あいことば</label>
                             </div>
                             <input id="room-code-input" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="1234"
@@ -450,17 +458,20 @@
                         <div class="flex-1 grid grid-cols-2 gap-1.5 lg:gap-2.5">
                             <button id="btn-host" class="pixel-btn home-match-btn py-1.5 lg:py-2.5 px-2 bg-[#fbbf24] text-[#090712] font-bold flex flex-col items-center justify-center">
                                 <span class="text-[11px] lg:text-sm leading-tight whitespace-nowrap">へやをつくる</span>
-                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-80">GOLD (90s)</span>
+                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-80">HOST (90s)</span>
                             </button>
                             <button id="btn-guest" class="pixel-btn home-match-btn py-1.5 lg:py-2.5 px-2 bg-[#f43f5e] text-white font-bold flex flex-col items-center justify-center">
                                 <span class="text-[11px] lg:text-sm leading-tight whitespace-nowrap">へやにはいる</span>
-                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-90">CRIMSON</span>
+                                <span class="font-pixel-en text-[7px] lg:text-[9px] mt-0.5 opacity-90">GUEST</span>
                             </button>
                         </div>
 
                         <div id="match-status-box" class="hidden absolute inset-0 z-10 pixel-box-dark border-[#fbbf24] bg-[#090712]/95 flex flex-col items-center justify-center p-1.5 text-center">
-                            <p id="match-status-text" class="text-xs text-[#fde047] animate-blink">せつぞくちゅう...</p>
-                            <button id="btn-cancel-match" class="mt-1 text-[10px] text-slate-300 hover:text-white underline">[キャンセル]</button>
+                            <p id="match-status-text" class="text-[11px] lg:text-xs text-[#fde047] animate-blink">せつぞくちゅう...</p>
+                            <div class="mt-1 flex items-center gap-3">
+                                <button id="btn-force-start-2v2" class="hidden pixel-btn px-2.5 py-0.5 bg-[#4ade80] text-[#090712] text-[10px] font-bold">▶ いまのメンバーでかいし</button>
+                                <button id="btn-cancel-match" class="text-[10px] text-slate-300 hover:text-white underline">[キャンセル]</button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -770,7 +781,7 @@
                     <div class="grid grid-cols-4 gap-1.5" id="solo-weapon-Readout">
                         <button data-wep="shooter" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">マッド</button>
                         <button data-wep="roller" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">アイアン</button>
-                        <button data-wep="charger" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">うちおとす</button>
+                        <button data-wep="charger" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">なげつける</button>
                         <button data-wep="blaster" class="solo-wep-btn py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-[11px] border border-slate-600">ロック</button>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
@@ -1042,11 +1053,11 @@
             charger: {
                 id: 'charger',
                 keyNum: '3',
-                name: 'うちおとす',
-                shortName: 'うちおとす',
-                typeName: 'いわ',
-                typeBg: '#78350f',
-                typeColor: '#fcd34d',
+                name: 'なげつける',
+                shortName: 'なげつける',
+                typeName: 'あく',
+                typeBg: '#3b0764',
+                typeColor: '#e9d5ff',
                 role: 'みぎなげレーザーそげき',
                 desc: 'みぎうでをふりかぶってため、ひかるいしを いっちょくせんに ちょうそくとうてき！フル140ダメージ！',
                 stats: { range: 98, power: 100, paint: 68 }
@@ -1452,6 +1463,9 @@
 
         const gameState = {
             mode: 'menu', // 'menu' | 'playing' | 'result'
+            matchMode: '1v1', // '1v1' | '2v2'
+            myPlayerId: 'p0',
+            mySlotIndex: 0,
             isPaused: false,
             isSolo: false,
             soloBotsEnabled: true,
@@ -1535,9 +1549,82 @@
         let effects = []; // チャージャー射線・爆発球・パーティクルなど
         let dummyBots = [];
 
-        // PeerJS管理
+        // 2vs2対応：複数リモートプレイヤー管理 (pid -> remotePlayerObj)
+        const remotePlayers = {};
+
+        function getSpawnPosForSlot(team, slotIndex) {
+            const base = TEAM_CONFIG[team].spawn;
+            if (gameState.matchMode !== '2v2') {
+                return { x: base.x, y: base.y, z: base.z, yaw: base.yaw };
+            }
+            const xOff = (slotIndex >= 2) ? 2.8 : -2.8;
+            return { x: base.x + xOff, y: base.y, z: base.z, yaw: base.yaw };
+        }
+
+        function clearRemotePlayers() {
+            Object.values(remotePlayers).forEach(rp => {
+                if (rp.model && rp.model.root) scene.remove(rp.model.root);
+                if (rp.laserLine) scene.remove(rp.laserLine);
+            });
+            Object.keys(remotePlayers).forEach(k => delete remotePlayers[k]);
+        }
+
+        function ensureRemotePlayer(pid, team, weapon, slotIndex = 1) {
+            if (remotePlayers[pid]) {
+                const rp = remotePlayers[pid];
+                rp.team = team;
+                rp.weapon = WEAPONS[weapon] ? weapon : 'shooter';
+                rp.slotIndex = slotIndex;
+                updateModelTeamColor(rp.model, team);
+                setPlayerModelWeapon(rp.model, rp.weapon);
+                rp.laserLine.material.color.setHex(TEAM_CONFIG[team].colorInt);
+                return rp;
+            }
+            const sp = getSpawnPosForSlot(team, slotIndex);
+            const mdl = buildPlayerModel(team);
+            const wep = WEAPONS[weapon] ? weapon : 'shooter';
+            setPlayerModelWeapon(mdl, wep);
+            const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -10)]);
+            const mat = new THREE.LineBasicMaterial({ color: TEAM_CONFIG[team].colorInt, transparent: true, opacity: 0.65 });
+            const line = new THREE.Line(geo, mat);
+            line.visible = false;
+            line.frustumCulled = false;
+            scene.add(line);
+
+            const rp = {
+                id: pid,
+                active: true,
+                team,
+                weapon: wep,
+                slotIndex,
+                pos: new THREE.Vector3(sp.x, sp.y, sp.z),
+                targetPos: new THREE.Vector3(sp.x, sp.y, sp.z),
+                yaw: sp.yaw,
+                targetYaw: sp.yaw,
+                pitch: 0,
+                isSubmerged: false,
+                onMyInkForThem: false,
+                isRolling: false,
+                chargeAmount: 0,
+                isDead: false,
+                laserLine: line,
+                model: mdl
+            };
+            mdl.root.position.copy(rp.pos);
+            mdl.root.rotation.y = rp.yaw;
+            remotePlayers[pid] = rp;
+            return rp;
+        }
+
+        function getActiveEnemyRemotePlayers() {
+            return Object.values(remotePlayers).filter(rp => rp.active && !rp.isDead && rp.team !== gameState.myTeam);
+        }
+
+        // PeerJS管理（1on1 & 2vs2ホスト中継対応）
         let peer = null;
-        let conn = null;
+        let conn = null;            // Guest側: ホストへの接続
+        let guestConns = {};        // Host側: pid -> DataConnection
+        let lobbyRoster = {};       // Host側: pid -> { id, team, wep, slotIndex }
         let netSyncAccum = 0;
         let scoreCalcAccum = 0;
 
@@ -2662,8 +2749,13 @@
                             trailPaintRadius: 0.86
                         });
 
-                        if (Math.random() < 0.35) {
-                            dropInkUnderPoint(localPlayer.pos.clone().add(new THREE.Vector3(0, 0.5, 0)), 0.75, gameState.myTeam, true);
+                        if (Math.random() < 0.50) {
+                            const fwdFlat = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
+                            // 足元の塗りを30%強化 (0.75 -> 0.98)
+                            dropInkUnderPoint(localPlayer.pos.clone().add(new THREE.Vector3(0, 0.5, 0)), 0.98, gameState.myTeam, true);
+                            // キャラクター前方の塗りも30%強化
+                            const frontPt = localPlayer.pos.clone().addScaledVector(fwdFlat, 1.55).add(new THREE.Vector3(0, 0.5, 0));
+                            dropInkUnderPoint(frontPt, 0.98, gameState.myTeam, true);
                         }
 
                         sendNetData({
@@ -3034,11 +3126,13 @@
                 return closest.distanceTo(center) <= radius;
             };
 
-            if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                const c = remotePlayer.pos.clone().add(new THREE.Vector3(0, remotePlayer.isSubmerged ? 0.35 : 0.92, 0));
-                if (checkTarget(c, 0.85)) {
-                    dealDamageToEnemy(dmg, c);
-                }
+            if (!gameState.isSolo) {
+                getActiveEnemyRemotePlayers().forEach(rp => {
+                    const c = rp.pos.clone().add(new THREE.Vector3(0, rp.isSubmerged ? 0.35 : 0.92, 0));
+                    if (checkTarget(c, 0.85)) {
+                        dealDamageToEnemy(dmg, c, rp.id);
+                    }
+                });
             }
             if (gameState.isSolo) {
                 dummyBots.forEach(bot => {
@@ -3061,9 +3155,11 @@
                 }
                 return null;
             };
-            if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                const hitPt = check(remotePlayer.pos);
-                if (hitPt) dealDamageToEnemy(120, hitPt);
+            if (!gameState.isSolo) {
+                getActiveEnemyRemotePlayers().forEach(rp => {
+                    const hitPt = check(rp.pos);
+                    if (hitPt) dealDamageToEnemy(120, hitPt, rp.id);
+                });
             }
             if (gameState.isSolo) {
                 dummyBots.forEach(bot => {
@@ -3079,10 +3175,13 @@
             const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
             const rollerPos = localPlayer.pos.clone().addScaledVector(fwd, 0.85);
 
-            if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                if (rollerPos.distanceTo(remotePlayer.pos) <= 1.25) {
-                    localPlayer.rollHitCooldown = 0.6;
-                    dealDamageToEnemy(dmg, remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.8, 0)));
+            if (!gameState.isSolo) {
+                for (const rp of getActiveEnemyRemotePlayers()) {
+                    if (rollerPos.distanceTo(rp.pos) <= 1.25) {
+                        localPlayer.rollHitCooldown = 0.6;
+                        dealDamageToEnemy(dmg, rp.pos.clone().add(new THREE.Vector3(0, 0.8, 0)), rp.id);
+                        break;
+                    }
                 }
             }
             if (gameState.isSolo) {
@@ -3096,11 +3195,11 @@
             }
         }
 
-        function dealDamageToEnemy(dmg, hitPoint) {
+        function dealDamageToEnemy(dmg, hitPoint, targetId = null) {
             const isLethalHint = dmg >= 100;
             triggerHitMarker(isLethalHint);
             spawnParticles(hitPoint, gameState.myTeam, 10, 1.1);
-            sendNetData({ type: 'hit', dmg });
+            sendNetData({ type: 'hit', dmg, targetId });
         }
 
         // ==================== サブウェポン「サンドボム」実装 ====================
@@ -3395,13 +3494,15 @@
 
             // 2. 自分が投げたボムの対敵・対ダミーBOT爆風判定
             if (bm.isOwner && bm.team === gameState.myTeam) {
-                if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                    const enCenter = remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.85, 0));
-                    const dist = center.distanceTo(enCenter);
-                    if (dist <= 4.8 && hasLineOfSight(center, enCenter)) {
-                        const dmg = dist <= 2.6 ? 180 : 40;
-                        dealDamageToEnemy(dmg, enCenter);
-                    }
+                if (!gameState.isSolo) {
+                    getActiveEnemyRemotePlayers().forEach(rp => {
+                        const enCenter = rp.pos.clone().add(new THREE.Vector3(0, 0.85, 0));
+                        const dist = center.distanceTo(enCenter);
+                        if (dist <= 4.8 && hasLineOfSight(center, enCenter)) {
+                            const dmg = dist <= 2.6 ? 180 : 40;
+                            dealDamageToEnemy(dmg, enCenter, rp.id);
+                        }
+                    });
                 }
                 if (gameState.isSolo) {
                     dummyBots.forEach(bot => {
@@ -3461,11 +3562,13 @@
 
             // 自分が撃ったブラスターの周囲爆風（55ダメージ）
             if (b.isLocal) {
-                if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                    const enCenter = remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.88, 0));
-                    if (pos.distanceTo(enCenter) <= b.blastRadius && hasLineOfSight(pos, enCenter)) {
-                        dealDamageToEnemy(55, enCenter);
-                    }
+                if (!gameState.isSolo) {
+                    getActiveEnemyRemotePlayers().forEach(rp => {
+                        const enCenter = rp.pos.clone().add(new THREE.Vector3(0, 0.88, 0));
+                        if (pos.distanceTo(enCenter) <= b.blastRadius && hasLineOfSight(pos, enCenter)) {
+                            dealDamageToEnemy(55, enCenter, rp.id);
+                        }
+                    });
                 }
                 if (gameState.isSolo) {
                     dummyBots.forEach(bot => {
@@ -3508,16 +3611,19 @@
 
                 // 1. 対プレイヤー・対BOT直撃判定
                 if (b.isLocal) {
-                    if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                        const enC = remotePlayer.pos.clone().add(new THREE.Vector3(0, remotePlayer.isSubmerged ? 0.35 : 0.9, 0));
-                        if (nextPos.distanceTo(enC) <= (b.isBlaster ? 0.9 : 0.82)) {
-                            dealDamageToEnemy(b.damage, nextPos);
-                            dropInkUnderPoint(enC, 1.5, b.team, true);
-                            if (b.isBlaster) {
-                                SoundFX.playBlasterPop();
-                                spawnExplosionSphere(nextPos, 2.1, b.team, 0.2);
+                    if (!gameState.isSolo) {
+                        for (const rp of getActiveEnemyRemotePlayers()) {
+                            const enC = rp.pos.clone().add(new THREE.Vector3(0, rp.isSubmerged ? 0.35 : 0.9, 0));
+                            if (nextPos.distanceTo(enC) <= (b.isBlaster ? 0.9 : 0.82)) {
+                                dealDamageToEnemy(b.damage, nextPos, rp.id);
+                                dropInkUnderPoint(enC, 1.5, b.team, true);
+                                if (b.isBlaster) {
+                                    SoundFX.playBlasterPop();
+                                    spawnExplosionSphere(nextPos, 2.1, b.team, 0.2);
+                                }
+                                hit = true;
+                                break;
                             }
-                            hit = true;
                         }
                     }
                     if (gameState.isSolo && !hit) {
@@ -3861,7 +3967,7 @@
                 localPlayer.respawnTimer -= dt;
                 document.getElementById('respawn-count').textContent = Math.max(0, localPlayer.respawnTimer).toFixed(1);
                 if (localPlayer.respawnTimer <= 0) {
-                    const sp = TEAM_CONFIG[gameState.myTeam].spawn;
+                    const sp = getSpawnPosForSlot(gameState.myTeam, gameState.mySlotIndex);
                     localPlayer.pos.set(sp.x, sp.y, sp.z);
                     localPlayer.vel.set(0, 0, 0);
                     localPlayer.yaw = sp.yaw;
@@ -4242,59 +4348,58 @@
             }
         }
 
-        // ==================== 相手プレイヤー同期・ステルス＆レーザー表示 ====================
+        // ==================== 全リモートプレイヤー同期（1on1 & 2vs2対応） ====================
         function updateRemotePlayer(dt) {
-            if (gameState.isSolo || !remotePlayer.active) {
-                remotePlayer.laserLine.visible = false;
-                return;
-            }
+            if (gameState.isSolo) return;
+            const elapsed = clock.getElapsedTime();
 
-            const mdl = remotePlayer.model;
-            if (remotePlayer.isDead) {
-                mdl.root.visible = false;
-                remotePlayer.laserLine.visible = false;
-                return;
-            }
+            Object.values(remotePlayers).forEach(rp => {
+                if (!rp.active) {
+                    rp.laserLine.visible = false;
+                    return;
+                }
+                const mdl = rp.model;
+                if (rp.isDead) {
+                    mdl.root.visible = false;
+                    rp.laserLine.visible = false;
+                    return;
+                }
 
-            remotePlayer.pos.lerp(remotePlayer.targetPos, Math.min(1, dt * 16));
-            // 角度の最短回転補間
-            let diffYaw = remotePlayer.targetYaw - remotePlayer.yaw;
-            while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
-            while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
-            remotePlayer.yaw += diffYaw * Math.min(1, dt * 16);
+                rp.pos.lerp(rp.targetPos, Math.min(1, dt * 16));
+                let diffYaw = rp.targetYaw - rp.yaw;
+                while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+                while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+                rp.yaw += diffYaw * Math.min(1, dt * 16);
 
-            mdl.root.position.copy(remotePlayer.pos);
-            mdl.root.rotation.y = remotePlayer.yaw;
+                mdl.root.position.copy(rp.pos);
+                mdl.root.rotation.y = rp.yaw;
 
-            // ローラーコロコロアニメ同期
-            if (gameState.enemyWeapon === 'roller') {
-                mdl.rollerGroup.rotation.x = remotePlayer.isRolling ? 0.22 : 0;
-                if (remotePlayer.isRolling) mdl.rollerDrumPivot.rotation.x -= dt * 14;
-            }
+                if (rp.weapon === 'charger' && rp.chargeAmount > 0.06 && !rp.isSubmerged) {
+                    const rightV = new THREE.Vector3(Math.cos(rp.yaw), 0, -Math.sin(rp.yaw));
+                    const fwdFlat = new THREE.Vector3(-Math.sin(rp.yaw), 0, -Math.cos(rp.yaw));
+                    const muzzle = rp.pos.clone().add(new THREE.Vector3(0, 1.02, 0)).addScaledVector(rightV, 0.38).addScaledVector(fwdFlat, 0.42);
+                    const dir = getAimDirection(rp.yaw, rp.pitch);
+                    const range = 5.0 + rp.chargeAmount * 12.5;
+                    const endPt = computeBeamEnd(muzzle, dir, range);
+                    const posAttr = rp.laserLine.geometry.attributes.position;
+                    posAttr.setXYZ(0, muzzle.x, muzzle.y, muzzle.z);
+                    posAttr.setXYZ(1, endPt.x, endPt.y, endPt.z);
+                    posAttr.needsUpdate = true;
+                    rp.laserLine.visible = true;
+                } else {
+                    rp.laserLine.visible = false;
+                }
 
-            // 相手のチャージャーレーザーサイト表示（相手からも狙撃線が見える！）
-            if (gameState.enemyWeapon === 'charger' && remotePlayer.chargeAmount > 0.06 && !remotePlayer.isSubmerged) {
-                const rightV = new THREE.Vector3(Math.cos(remotePlayer.yaw), 0, -Math.sin(remotePlayer.yaw));
-                const fwdFlat = new THREE.Vector3(-Math.sin(remotePlayer.yaw), 0, -Math.cos(remotePlayer.yaw));
-                const muzzle = remotePlayer.pos.clone().add(new THREE.Vector3(0, 1.02, 0)).addScaledVector(rightV, 0.38).addScaledVector(fwdFlat, 0.42);
-                const dir = getAimDirection(remotePlayer.yaw, remotePlayer.pitch);
-                const range = 5.0 + remotePlayer.chargeAmount * 12.5;
-                const endPt = computeBeamEnd(muzzle, dir, range);
-                const posAttr = remotePlayer.laserLine.geometry.attributes.position;
-                posAttr.setXYZ(0, muzzle.x, muzzle.y, muzzle.z);
-                posAttr.setXYZ(1, endPt.x, endPt.y, endPt.z);
-                posAttr.needsUpdate = true;
-                remotePlayer.laserLine.visible = true;
-            } else {
-                remotePlayer.laserLine.visible = false;
-            }
-
-            // 地中潜り中も完全ステルスせず、ヨーギラスの本物の角が砂から飛び出して見える
-            mdl.root.visible = true;
-            if (mdl.larv) {
-                window.LarvitarModel.updateInstance(mdl.larv, dt, clock.getElapsedTime(), remotePlayer.isSubmerged);
-            }
-            mdl.human.visible = !remotePlayer.isSubmerged;
+                mdl.root.visible = true;
+                if (mdl.larv) {
+                    window.LarvitarModel.updateInstance(mdl.larv, dt, elapsed, rp.isSubmerged, {
+                        weapon: rp.weapon,
+                        isRolling: rp.isRolling,
+                        chargeAmount: rp.chargeAmount
+                    });
+                }
+                mdl.human.visible = !rp.isSubmerged;
+            });
         }
 
         // ==================== 試合開始・リセット・スコア集計・勝敗判定 ====================
@@ -4339,8 +4444,8 @@
             document.getElementById('hud-weapon-name').textContent = WEAPONS[gameState.selectedWeapon].shortName;
             document.getElementById('hud-ink-bar').style.backgroundColor = myCfg.barColor;
 
-            // 自機スポーン配置
-            const sp = myCfg.spawn;
+            // 自機スポーン配置（2vs2時は左右に分散）
+            const sp = getSpawnPosForSlot(gameState.myTeam, gameState.mySlotIndex);
             localPlayer.pos.set(sp.x, sp.y, sp.z);
             localPlayer.vel.set(0, 0, 0);
             localPlayer.yaw = sp.yaw;
@@ -4360,21 +4465,23 @@
             paintOnSurface(scene.userData.mainFloor, (enSp.x + ARENA_W / 2) / ARENA_W, 1 - (enSp.z + ARENA_D / 2) / ARENA_D, 2.3, gameState.enemyTeam);
 
             if (isSolo) {
-                remotePlayer.active = false;
-                remotePlayer.model.root.visible = false;
+                clearRemotePlayers();
                 document.getElementById('solo-tools-panel').classList.remove('hidden');
                 selectMainWeapon(gameState.selectedWeapon);
                 spawnDummyBots();
             } else {
                 clearDummyBots();
                 document.getElementById('solo-tools-panel').classList.add('hidden');
-                remotePlayer.active = true;
-                remotePlayer.pos.set(enSp.x, enSp.y, enSp.z);
-                remotePlayer.targetPos.set(enSp.x, enSp.y, enSp.z);
-                remotePlayer.yaw = enSp.yaw;
-                remotePlayer.targetYaw = enSp.yaw;
-                remotePlayer.isDead = false;
-                remotePlayer.model.root.visible = true;
+                Object.values(remotePlayers).forEach(rp => {
+                    const rsp = getSpawnPosForSlot(rp.team, rp.slotIndex);
+                    rp.pos.set(rsp.x, rsp.y, rsp.z);
+                    rp.targetPos.set(rsp.x, rsp.y, rsp.z);
+                    rp.yaw = rsp.yaw;
+                    rp.targetYaw = rsp.yaw;
+                    rp.isDead = false;
+                    rp.active = true;
+                    rp.model.root.visible = true;
+                });
             }
 
             document.getElementById('menu-overlay').classList.add('hidden');
@@ -4516,8 +4623,7 @@
             localPlayer.laserLine.visible = false;
             remotePlayer.laserLine.visible = false;
             localPlayer.bombArcLine.visible = false;
-            remotePlayer.active = false;
-            remotePlayer.model.root.visible = false;
+            clearRemotePlayers();
 
             setMatchStatusUI(false);
             document.getElementById('hud-overlay').classList.add('hidden');
@@ -4527,24 +4633,30 @@
             if (menuPreviewResize) menuPreviewResize(true);
         }
 
-        function setMatchStatusUI(visible, text = '') {
+        function setMatchStatusUI(visible, text = '', showForceStart = false) {
             const box = document.getElementById('match-status-box');
             const txt = document.getElementById('match-status-text');
             const btnHost = document.getElementById('btn-host');
             const btnGuest = document.getElementById('btn-guest');
+            const btnForce = document.getElementById('btn-force-start-2v2');
             if (visible) {
                 box.classList.remove('hidden');
                 txt.textContent = text;
                 btnHost.disabled = true;
                 btnGuest.disabled = true;
+                if (btnForce) btnForce.classList.toggle('hidden', !showForceStart);
             } else {
                 box.classList.add('hidden');
                 btnHost.disabled = false;
                 btnGuest.disabled = false;
+                if (btnForce) btnForce.classList.add('hidden');
             }
         }
 
         function cleanupPeer() {
+            Object.values(guestConns).forEach(c => { try { c.close(); } catch (e) {} });
+            guestConns = {};
+            lobbyRoster = {};
             if (conn) {
                 try { conn.close(); } catch (e) {}
                 conn = null;
@@ -4556,8 +4668,20 @@
         }
 
         function sendNetData(payload) {
-            if (!gameState.isSolo && conn && conn.open) {
-                try { conn.send(payload); } catch (e) {}
+            if (gameState.isSolo) return;
+            const msg = { ...payload, from: gameState.myPlayerId };
+            if (gameState.isHost) {
+                if (msg.targetId && guestConns[msg.targetId]) {
+                    if (guestConns[msg.targetId].open) {
+                        try { guestConns[msg.targetId].send(msg); } catch (e) {}
+                    }
+                } else {
+                    Object.values(guestConns).forEach(c => {
+                        if (c && c.open) { try { c.send(msg); } catch (e) {} }
+                    });
+                }
+            } else if (conn && conn.open) {
+                try { conn.send(msg); } catch (e) {}
             }
         }
 
@@ -4565,126 +4689,241 @@
             const raw = (document.getElementById('room-code-input').value || '').replace(/[^0-9a-zA-Z]/g, '');
             const code = raw.length > 0 ? raw : '1234';
             document.getElementById('room-code-input').value = code;
-            return `splat-duel-3d-v2-room-${code}`;
+            const prefix = gameState.matchMode === '2v2' ? 'splat-duel-3d-2v2-room-' : 'splat-duel-3d-v2-room-';
+            return `${prefix}${code}`;
         }
 
-        function setupPeerConnection(connection) {
-            conn = connection;
+        function handleIncomingGameData(data) {
+            if (!data || typeof data !== 'object') return;
+            const fromId = data.from;
+            const rp = fromId ? remotePlayers[fromId] : Object.values(remotePlayers)[0];
 
-            conn.on('open', () => {
-                if (!gameState.isHost) {
-                    sendNetData({ type: 'hello', wep: gameState.selectedWeapon });
-                }
-            });
-
-            conn.on('data', (data) => {
-                if (!data || typeof data !== 'object') return;
-
-                if (data.type === 'hello' && gameState.isHost) {
-                    gameState.enemyWeapon = WEAPONS[data.wep] ? data.wep : 'shooter';
-                    sendNetData({ type: 'start', hostWep: gameState.selectedWeapon });
-                    setMatchStatusUI(false);
-                    resetAndStartMatch(TEAM_CYAN, false);
-                    showToast('🎮 ゲストが参加！ 1on1バトル開始！', 'success');
-                }
-                else if (data.type === 'start' && !gameState.isHost) {
-                    gameState.enemyWeapon = WEAPONS[data.hostWep] ? data.hostWep : 'shooter';
-                    setMatchStatusUI(false);
-                    resetAndStartMatch(TEAM_MAGENTA, false);
-                    showToast('🎮 ホストに接続完了！ 1on1バトル開始！', 'success');
-                }
-                else if (data.type === 'state') {
-                    remotePlayer.targetPos.set(data.x, data.y, data.z);
-                    remotePlayer.targetYaw = data.yaw;
-                    remotePlayer.pitch = data.pitch || 0;
-                    remotePlayer.isSubmerged = !!data.sub;
-                    remotePlayer.onMyInkForThem = !!data.myInk;
-                    remotePlayer.isRolling = !!data.roll;
-                    remotePlayer.chargeAmount = data.chg || 0;
-                    if (!gameState.isHost && typeof data.time === 'number') {
-                        gameState.timeLeft = data.time;
+            if (data.type === 'start') {
+                gameState.matchMode = data.matchMode || '1v1';
+                gameState.myPlayerId = data.yourId || 'p1';
+                const roster = data.roster || {};
+                const me = roster[gameState.myPlayerId] || { team: TEAM_MAGENTA, slotIndex: 1 };
+                gameState.mySlotIndex = me.slotIndex || 1;
+                clearRemotePlayers();
+                Object.values(roster).forEach(p => {
+                    if (p.id !== gameState.myPlayerId) {
+                        ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex);
                     }
+                });
+                setMatchStatusUI(false);
+                resetAndStartMatch(me.team, false);
+                showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1on1'} バトル開始！`, 'success');
+            }
+            else if (data.type === 'lobby') {
+                const count = data.count || 1;
+                const maxP = data.maxPlayers || 4;
+                setMatchStatusUI(true, `へや「${document.getElementById('room-code-input').value}」たいきちゅう (${count}/${maxP}にん)...`, false);
+            }
+            else if (data.type === 'state' && rp) {
+                rp.targetPos.set(data.x, data.y, data.z);
+                rp.targetYaw = data.yaw;
+                rp.pitch = data.pitch || 0;
+                rp.isSubmerged = !!data.sub;
+                rp.onMyInkForThem = !!data.myInk;
+                rp.isRolling = !!data.roll;
+                rp.chargeAmount = data.chg || 0;
+                if (!gameState.isHost && typeof data.time === 'number') {
+                    gameState.timeLeft = data.time;
                 }
-                else if (data.type === 'shoot') {
-                    const origin = new THREE.Vector3(data.ox, data.oy, data.oz);
-                    const vel = new THREE.Vector3(data.vx, data.vy, data.vz);
-                    if (data.wep === 'blaster') {
-                        SoundFX.playShoot();
-                        spawnInkBullet({
-                            origin, velocity: vel, team: gameState.enemyTeam, isLocal: false,
-                            gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 3.0
-                        });
-                    } else if (data.wep === 'roller') {
-                        spawnInkBullet({
-                            origin, velocity: vel, team: gameState.enemyTeam, isLocal: false,
-                            gravity: 24.0, damage: 0, paintRadius: 1.5, maxLife: 0.42
-                        });
-                    } else {
-                        SoundFX.playShoot();
-                        spawnInkBullet({
-                            origin, velocity: vel, team: gameState.enemyTeam, isLocal: false,
-                            gravity: 21.0, damage: 0, paintRadius: 1.38, maxLife: 0.40
-                        });
-                    }
+            }
+            else if (data.type === 'shoot' && rp) {
+                const origin = new THREE.Vector3(data.ox, data.oy, data.oz);
+                const vel = new THREE.Vector3(data.vx, data.vy, data.vz);
+                if (data.wep === 'blaster') {
+                    SoundFX.playShoot();
+                    spawnInkBullet({
+                        origin, velocity: vel, team: rp.team, isLocal: false,
+                        gravity: 3.5, damage: 0, paintRadius: 1.9, maxLife: 0.30, isBlaster: true, blastRadius: 3.0
+                    });
+                } else if (data.wep === 'roller') {
+                    spawnInkBullet({
+                        origin, velocity: vel, team: rp.team, isLocal: false,
+                        gravity: 24.0, damage: 0, paintRadius: 1.5, maxLife: 0.42
+                    });
+                } else {
+                    SoundFX.playShoot();
+                    spawnInkBullet({
+                        origin, velocity: vel, team: rp.team, isLocal: false,
+                        gravity: 21.0, damage: 0, paintRadius: 1.38, maxLife: 0.40
+                    });
                 }
-                else if (data.type === 'beam') {
-                    SoundFX.playChargerFire(0.85);
-                    const sPt = new THREE.Vector3(data.sx, data.sy, data.sz);
-                    const ePt = new THREE.Vector3(data.ex, data.ey, data.ez);
-                    spawnBeamEffect(sPt, ePt, gameState.enemyTeam);
-                    spawnParticles(ePt, gameState.enemyTeam, 6, 1.0);
-                }
-                else if (data.type === 'bomb') {
-                    const origin = new THREE.Vector3(data.ox, data.oy, data.oz);
-                    const vel = new THREE.Vector3(data.vx, data.vy, data.vz);
-                    spawnSplatBomb(origin, vel, gameState.enemyTeam, false);
-                }
-                else if (data.type === 'paint') {
-                    const surf = paintSurfaces[data.si];
-                    if (surf) {
-                        paintOnSurface(surf, data.u, data.v, data.r, data.t);
-                    }
-                }
-                else if (data.type === 'hit') {
+            }
+            else if (data.type === 'beam' && rp) {
+                SoundFX.playChargerFire(0.85);
+                const sPt = new THREE.Vector3(data.sx, data.sy, data.sz);
+                const ePt = new THREE.Vector3(data.ex, data.ey, data.ez);
+                spawnBeamEffect(sPt, ePt, rp.team);
+                spawnParticles(ePt, rp.team, 6, 1.0);
+            }
+            else if (data.type === 'bomb' && rp) {
+                const origin = new THREE.Vector3(data.ox, data.oy, data.oz);
+                const vel = new THREE.Vector3(data.vx, data.vy, data.vz);
+                spawnSplatBomb(origin, vel, rp.team, false);
+            }
+            else if (data.type === 'paint') {
+                const surf = paintSurfaces[data.si];
+                if (surf) paintOnSurface(surf, data.u, data.v, data.r, data.t);
+            }
+            else if (data.type === 'hit') {
+                if (!data.targetId || data.targetId === gameState.myPlayerId) {
                     applyDamageToLocal(data.dmg || 34);
                 }
-                else if (data.type === 'dead') {
-                    remotePlayer.isDead = !!data.state;
-                    if (remotePlayer.isDead) {
+            }
+            else if (data.type === 'dead' && rp) {
+                rp.isDead = !!data.state;
+                if (rp.isDead) {
+                    if (rp.team !== gameState.myTeam) {
                         gameState.kills++;
-                        SoundFX.playBombExplode();
-                        const c = remotePlayer.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
-                        spawnExplosionSphere(c, 2.4, gameState.myTeam, 0.25);
-                        spawnParticles(c, gameState.myTeam, 18, 1.3);
                         showToast('💥 相手プレイヤーを撃破！', 'kill');
-                    } else {
-                        const enSp = TEAM_CONFIG[gameState.enemyTeam].spawn;
-                        remotePlayer.pos.set(enSp.x, enSp.y, enSp.z);
-                        remotePlayer.targetPos.set(enSp.x, enSp.y, enSp.z);
                     }
+                    SoundFX.playBombExplode();
+                    const c = rp.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
+                    const burstTeam = rp.team === TEAM_CYAN ? TEAM_MAGENTA : TEAM_CYAN;
+                    spawnExplosionSphere(c, 2.4, burstTeam, 0.25);
+                    spawnParticles(c, burstTeam, 18, 1.3);
+                } else {
+                    const rsp = getSpawnPosForSlot(rp.team, rp.slotIndex);
+                    rp.pos.set(rsp.x, rsp.y, rsp.z);
+                    rp.targetPos.set(rsp.x, rsp.y, rsp.z);
                 }
-                else if (data.type === 'timeup') {
-                    gameState.cyanPct = data.cPct;
-                    gameState.magentaPct = data.mPct;
-                    gameState.timeLeft = 0;
-                    finishMatch();
+            }
+            else if (data.type === 'timeup') {
+                gameState.cyanPct = data.cPct;
+                gameState.magentaPct = data.mPct;
+                gameState.timeLeft = 0;
+                finishMatch();
+            }
+            else if (data.type === 'rematch') {
+                if (rp && data.wep && WEAPONS[data.wep]) {
+                    rp.weapon = data.wep;
+                    setPlayerModelWeapon(rp.model, rp.weapon);
                 }
-                else if (data.type === 'rematch') {
-                    if (data.wep && WEAPONS[data.wep]) {
-                        gameState.enemyWeapon = data.wep;
-                    }
-                    resetAndStartMatch(gameState.isHost ? TEAM_CYAN : TEAM_MAGENTA, false);
-                    showToast('🔄 相手が再戦を開始しました！', 'success');
+                resetAndStartMatch(gameState.myTeam, false);
+                showToast('🔄 再戦スタート！', 'success');
+            }
+        }
+
+        function hostLaunchOnlineMatch() {
+            if (!gameState.isHost) return;
+            clearRemotePlayers();
+            Object.values(lobbyRoster).forEach(p => {
+                if (p.id !== gameState.myPlayerId) {
+                    ensureRemotePlayer(p.id, p.team, p.wep, p.slotIndex);
                 }
             });
+            Object.keys(guestConns).forEach(gid => {
+                const c = guestConns[gid];
+                if (c && c.open) {
+                    try {
+                        c.send({
+                            type: 'start',
+                            matchMode: gameState.matchMode,
+                            yourId: gid,
+                            roster: lobbyRoster
+                        });
+                    } catch (e) {}
+                }
+            });
+            setMatchStatusUI(false);
+            resetAndStartMatch(TEAM_CYAN, false);
+            showToast(`🎮 ${gameState.matchMode === '2v2' ? '2vs2' : '1on1'} バトル開始！`, 'success');
+        }
 
+        function setupHostGuestConnection(incomingConn) {
+            const maxPlayers = gameState.matchMode === '2v2' ? 4 : 2;
+            const currentCount = Object.keys(lobbyRoster).length;
+            if (currentCount >= maxPlayers || gameState.mode === 'playing') {
+                try { incomingConn.close(); } catch (e) {}
+                return;
+            }
+            // 空いているスロット番号を割り当て (0=Host GOLD, 1=CRIMSON, 2=GOLD, 3=CRIMSON)
+            let slotIndex = 1;
+            const usedSlots = new Set(Object.values(lobbyRoster).map(p => p.slotIndex));
+            for (let s = 1; s < maxPlayers; s++) {
+                if (!usedSlots.has(s)) { slotIndex = s; break; }
+            }
+            const pid = `p${slotIndex}`;
+            const team = (slotIndex % 2 === 0) ? TEAM_CYAN : TEAM_MAGENTA;
+            guestConns[pid] = incomingConn;
+
+            incomingConn.on('data', (data) => {
+                if (!data || typeof data !== 'object') return;
+                data.from = pid;
+
+                if (data.type === 'hello') {
+                    lobbyRoster[pid] = {
+                        id: pid,
+                        team,
+                        wep: WEAPONS[data.wep] ? data.wep : 'shooter',
+                        slotIndex
+                    };
+                    const cnt = Object.keys(lobbyRoster).length;
+                    if (cnt >= maxPlayers) {
+                        hostLaunchOnlineMatch();
+                    } else {
+                        const code = document.getElementById('room-code-input').value;
+                        setMatchStatusUI(true, `2vs2 へや「${code}」たいきちゅう (${cnt}/${maxPlayers}にん)`, cnt >= 2);
+                        Object.values(guestConns).forEach(c => {
+                            if (c && c.open) { try { c.send({ type: 'lobby', count: cnt, maxPlayers }); } catch (e) {} }
+                        });
+                    }
+                    return;
+                }
+
+                // ホスト中継：他ゲストへ転送（targetId指定があればその相手のみ）
+                if (data.targetId) {
+                    if (data.targetId === gameState.myPlayerId) {
+                        handleIncomingGameData(data);
+                    } else if (guestConns[data.targetId] && guestConns[data.targetId].open) {
+                        try { guestConns[data.targetId].send(data); } catch (e) {}
+                    }
+                    return;
+                }
+
+                // 全員向けイベント：ホスト自身で処理＋他の全ゲストへブロードキャスト
+                handleIncomingGameData(data);
+                Object.keys(guestConns).forEach(otherId => {
+                    if (otherId !== pid && guestConns[otherId] && guestConns[otherId].open) {
+                        try { guestConns[otherId].send(data); } catch (e) {}
+                    }
+                });
+            });
+
+            incomingConn.on('close', () => {
+                delete guestConns[pid];
+                delete lobbyRoster[pid];
+                if (remotePlayers[pid]) {
+                    remotePlayers[pid].active = false;
+                    remotePlayers[pid].model.root.visible = false;
+                }
+                if (gameState.mode === 'playing' && Object.keys(guestConns).length === 0) {
+                    showToast('⚠️ 相手との通信が切断されました', 'error');
+                    returnToTitleMenu();
+                } else if (gameState.mode === 'menu' && peer) {
+                    const cnt = Object.keys(lobbyRoster).length;
+                    const code = document.getElementById('room-code-input').value;
+                    setMatchStatusUI(true, `2vs2 へや「${code}」たいきちゅう (${cnt}/${maxPlayers}にん)`, cnt >= 2);
+                }
+            });
+        }
+
+        function setupGuestConnection(connection) {
+            conn = connection;
+            conn.on('open', () => {
+                try { conn.send({ type: 'hello', wep: gameState.selectedWeapon }); } catch (e) {}
+            });
+            conn.on('data', (data) => handleIncomingGameData(data));
             conn.on('close', () => {
                 if (gameState.mode === 'playing' && !gameState.isSolo) {
-                    showToast('⚠️ 相手との通信が切断されました', 'error');
+                    showToast('⚠️ ホストとの通信が切断されました', 'error');
                     returnToTitleMenu();
                 }
             });
-
             conn.on('error', () => {
                 showToast('⚠️ P2P通信エラーが発生しました', 'error');
             });
@@ -4693,15 +4932,22 @@
         function startHostRoom() {
             cleanupPeer();
             gameState.isHost = true;
+            gameState.myPlayerId = 'p0';
+            gameState.mySlotIndex = 0;
+            lobbyRoster = {
+                p0: { id: 'p0', team: TEAM_CYAN, wep: gameState.selectedWeapon, slotIndex: 0 }
+            };
             const roomId = getSanitizedRoomId();
-            setMatchStatusUI(true, `合言葉「${document.getElementById('room-code-input').value}」で部屋を作成中... 友達の入室を待っています`);
+            const code = document.getElementById('room-code-input').value;
+            const maxP = gameState.matchMode === '2v2' ? 4 : 2;
+            setMatchStatusUI(true, `${gameState.matchMode} へや「${code}」さくせいちゅう...`);
 
             peer = new Peer(roomId);
             peer.on('open', () => {
-                setMatchStatusUI(true, `部屋「${document.getElementById('room-code-input').value}」で待機中！ 友達が「部屋に入る」を押すと開始します`);
+                setMatchStatusUI(true, `${gameState.matchMode} へや「${code}」たいきちゅう (1/${maxP}にん)`, false);
             });
             peer.on('connection', (incomingConn) => {
-                setupPeerConnection(incomingConn);
+                setupHostGuestConnection(incomingConn);
             });
             peer.on('error', (err) => {
                 cleanupPeer();
@@ -4718,12 +4964,13 @@
             cleanupPeer();
             gameState.isHost = false;
             const roomId = getSanitizedRoomId();
-            setMatchStatusUI(true, `部屋「${document.getElementById('room-code-input').value}」のホストへ接続しています...`);
+            const code = document.getElementById('room-code-input').value;
+            setMatchStatusUI(true, `${gameState.matchMode} へや「${code}」へせつぞくちゅう...`);
 
             peer = new Peer();
             peer.on('open', () => {
                 const outgoingConn = peer.connect(roomId, { reliable: true });
-                setupPeerConnection(outgoingConn);
+                setupGuestConnection(outgoingConn);
             });
             peer.on('error', (err) => {
                 cleanupPeer();
@@ -5047,19 +5294,19 @@
                     ctx.lineWidth = 1;
                     ctx.stroke();
                 }
-            } else if (!gameState.isSolo && remotePlayer.active && !remotePlayer.isDead) {
-                // 相手が自陣インク潜伏ステルス中でなければ表示
-                if (true) {
-                    const ex = toMapX(remotePlayer.pos.x);
-                    const ey = toMapY(remotePlayer.pos.z);
-                    ctx.fillStyle = enHex;
+            } else if (!gameState.isSolo) {
+                Object.values(remotePlayers).forEach(rp => {
+                    if (!rp.active || rp.isDead) return;
+                    const ex = toMapX(rp.pos.x);
+                    const ey = toMapY(rp.pos.z);
+                    ctx.fillStyle = TEAM_CONFIG[rp.team].hex;
                     ctx.beginPath();
                     ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 1.2;
+                    ctx.strokeStyle = rp.team === gameState.myTeam ? '#4ade80' : '#ffffff';
+                    ctx.lineWidth = 1.3;
                     ctx.stroke();
-                }
+                });
             }
 
             // 4. 自機の位置＆向いている方向（視界コーン＋ドット）
@@ -5601,7 +5848,7 @@
                 if ((gameState.mode === 'menu' && !(document.activeElement && document.activeElement.tagName === 'INPUT')) || (gameState.mode === 'playing' && gameState.isSolo && !gameState.isPaused)) {
                     if (e.code === 'Digit1') { selectMainWeapon('shooter'); showToast('🟤 マッドショットに切替', 'info'); }
                     if (e.code === 'Digit2') { selectMainWeapon('roller');  showToast('⚔️ アイアンテール＆ハードローラーに切替', 'info'); }
-                    if (e.code === 'Digit3') { selectMainWeapon('charger'); showToast('☄️ うちおとすに切替', 'info'); }
+                    if (e.code === 'Digit3') { selectMainWeapon('charger'); showToast('☄️ なげつけるに切替', 'info'); }
                     if (e.code === 'Digit4') { selectMainWeapon('blaster'); showToast('💥 ロックブラストに切替', 'info'); }
                 }
 
@@ -5805,6 +6052,25 @@
                 }
                 joinGuestRoom();
             });
+            const setOnlineMatchMode = (mode) => {
+                gameState.matchMode = mode;
+                const b1 = document.getElementById('btn-mode-1v1');
+                const b2 = document.getElementById('btn-mode-2v2');
+                const badge = document.getElementById('match-mode-badge');
+                if (mode === '2v2') {
+                    b2.className = 'pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold';
+                    b1.className = 'pixel-btn px-2.5 py-1 bg-[#334155] text-slate-200 text-[10px] lg:text-xs font-bold';
+                    if (badge) badge.textContent = '2vs2';
+                } else {
+                    b1.className = 'pixel-btn px-2.5 py-1 bg-[#fbbf24] text-[#090712] text-[10px] lg:text-xs font-bold';
+                    b2.className = 'pixel-btn px-2.5 py-1 bg-[#334155] text-slate-200 text-[10px] lg:text-xs font-bold';
+                    if (badge) badge.textContent = '1on1';
+                }
+            };
+            document.getElementById('btn-mode-1v1')?.addEventListener('click', () => setOnlineMatchMode('1v1'));
+            document.getElementById('btn-mode-2v2')?.addEventListener('click', () => setOnlineMatchMode('2v2'));
+            document.getElementById('btn-force-start-2v2')?.addEventListener('click', () => hostLaunchOnlineMatch());
+
             document.getElementById('btn-cancel-match').addEventListener('click', () => {
                 cleanupPeer();
                 setMatchStatusUI(false);
@@ -5851,9 +6117,9 @@
             document.getElementById('btn-rematch').addEventListener('click', () => {
                 if (gameState.isSolo) {
                     resetAndStartMatch(TEAM_CYAN, true);
-                } else if (conn && conn.open) {
+                } else if ((gameState.isHost && Object.keys(guestConns).length > 0) || (conn && conn.open)) {
                     sendNetData({ type: 'rematch', wep: gameState.selectedWeapon });
-                    resetAndStartMatch(gameState.isHost ? TEAM_CYAN : TEAM_MAGENTA, false);
+                    resetAndStartMatch(gameState.myTeam, false);
                     showToast('🔄 再戦スタート！', 'success');
                 } else {
                     returnToTitleMenu();
